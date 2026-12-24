@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0b0b0b;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.site-shell {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell {
+    opacity: 1;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
