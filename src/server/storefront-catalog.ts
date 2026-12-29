@@ -1,5 +1,5 @@
 import { listProducts } from "./commerce";
-import type { Product } from "@/lib/catalog";
+import { products as previewProducts, type Product } from "@/lib/catalog";
 type RecordProduct = {
   id: string;
   slug: string;
@@ -24,6 +24,7 @@ type RecordProduct = {
   }[];
 };
 export async function storefrontCatalog(): Promise<Product[]> {
+  if (process.env.DESIGN_PREVIEW === "true") return previewProducts;
   const all: RecordProduct[] = [];
   let page = 1;
   while (true) {
