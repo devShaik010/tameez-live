@@ -1,4 +1,5 @@
 /* Tameez studio: product colour carries the page; motion stays close to the gear. */
+:root { --store-gutter: clamp(20px, 4.5vw, 80px); }
 .studio-hero { background: #262626; min-height: 580px; }
 .studio-hero::after { background: linear-gradient(90deg, #19191933, transparent 62%); }
 .studio-hero .hero-content { background: transparent; }
@@ -24,6 +25,12 @@
 .disciplines .discipline-card::after { background: linear-gradient(0deg, #111d 0%, transparent 55%); }
 .brand-story .studio-caption { color: #b4b4b4; }
 .brand-story .story-image img { object-position: center 28%; }
+.section, .collection-header, .newsletter, .site-footer { padding-inline: var(--store-gutter); }
+.section-heading > div, .section-heading > p { min-width: 0; }
+.section-heading > a { flex-shrink: 0; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.discipline-card > div { left: 20px; right: 20px; }
+.discipline-card h3 { gap: 12px; line-height: 1.1; overflow-wrap: anywhere; }
+.discipline-card h3 svg { flex-shrink: 0; width: 20px; }
 .product-grid { gap: 28px 8px; }
 .product-image { aspect-ratio: 1 / 1.02; background: #292929; }
 .product-image img { object-fit: cover; }
@@ -68,25 +75,45 @@
   .strike-feature { min-height: 520px; }
   .glove-stage { height: 480px; }
   .studio-editorial .campaign-card { min-height: 500px; padding: 28px; }
+  .disciplines .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .discipline-card h3 { font-size: 27px; }
+}
+@media (min-width: 701px) {
+  .brand-story > .story-image { position: relative; height: auto; max-height: none; overflow: hidden; }
+  .brand-story .story-image img { position: absolute; inset: 0; height: 100%; max-height: none; }
 }
 @media (max-width: 700px) {
-  .studio-hero { height: 760px; min-height: 650px; max-height: none; }
-  .studio-hero .hero-image { height: 64%; }
+  .studio-hero { height: auto; min-height: 0; max-height: none; }
+  .studio-hero .hero-image { position: relative; height: clamp(340px, 95vw, 480px); aspect-ratio: auto; }
   .studio-hero .hero-image img { object-position: 72% top; }
   .studio-hero::after { background: linear-gradient(0deg, #262626 0%, #262626 35%, #26262600 68%); }
-  .studio-hero .hero-content { padding: 32px 24px 38px; justify-content: flex-end; }
+  .studio-hero .hero-content { padding: 32px var(--store-gutter) 40px; justify-content: flex-end; }
   .studio-hero .hero-title { font-size: clamp(66px, 17.5vw, 96px); max-width: 440px; margin-bottom: 0; }
   .studio-hero .hero-content > p { font-size: 12px; margin-top: 22px; margin-bottom: 24px; max-width: 280px; }
-  .strike-feature { grid-template-columns: 1fr; padding: 44px 24px 20px; min-height: 0; }
+  .strike-feature { grid-template-columns: 1fr; padding: 44px var(--store-gutter) 20px; min-height: 0; }
   .strike-feature-copy { padding: 0; }
   .strike-feature h2 { font-size: clamp(50px, 13vw, 72px); margin-bottom: 20px; }
   .strike-feature p { font-size: 12px; }
   .glove-stage { height: 420px; margin-top: 12px; }
   .stage-type { font-size: 155px; }
   .studio-editorial { grid-template-columns: 1fr; }
-  .studio-editorial .campaign-card { min-height: 540px; aspect-ratio: 4 / 5; padding: 28px 24px; }
+  .studio-editorial .campaign-card { min-height: 540px; aspect-ratio: 4 / 5; padding: 28px var(--store-gutter); }
   .studio-editorial .campaign-card h2 { font-size: 48px; max-width: 330px; }
+  .bestsellers .section-heading { display: block; }
+  .bestsellers .section-heading h2 { max-width: none; }
+  .bestsellers .section-heading > a { margin-top: 10px; }
+  .disciplines .section-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .collection-grid .product-info h3 { min-height: 2.24em; }
+  .brand-story > .story-content { padding-inline: var(--store-gutter); }
+  .newsletter input, .collection-toolbar select { font-size: 16px; }
+  .header-actions .icon-button, .product-card .favorite-button { min-width: 44px; min-height: 44px; }
 }
+.drawer-header, .drawer-footer { flex-shrink: 0; }
+.drawer-body, .drawer .empty-state, .drawer-backdrop .mobile-menu { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.drawer .empty-state { flex: 1; padding: 32px 24px; }
+.modal { overscroll-behavior: contain; }
+.drawer-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.quantity-control button { min-width: 44px; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   .stage-glove, .product-image img, .campaign-card > img { transition: none; transform: none; }
 }

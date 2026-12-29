@@ -99,7 +99,7 @@ function Icon({ name, ...props }: { name: string; size?: number }) {
 function Brand() {
   return (
     <Link href="/" className="brand" aria-label="Tameez Live home">
-      <img src="/logo.svg" alt="" />
+      <img src="/logo.svg" alt="" width={74} height={74} />
     </Link>
   );
 }
@@ -525,7 +525,7 @@ export default function Storefront({
     const matchSlug =
       slug === "all" ||
       slug === "training" ||
-      (slug === "new" && !!p.badge) ||
+      (slug === "new" && p.badge === "New") ||
       (slug === "gloves" && p.category === "Gloves") ||
       (slug === "accessories" && p.category === "Accessories") ||
       (slug === "boxing" && p.sport === "Boxing") ||
@@ -742,6 +742,8 @@ export default function Storefront({
                     <img
                       src={d.image}
                       alt={`${d.title} training with Tameez equipment`}
+                      width={1254}
+                      height={1254}
                       loading="lazy"
                     />
                     <div>
@@ -799,6 +801,8 @@ export default function Storefront({
                 <img
                   src="/images/studio/model-hero-portrait.webp"
                   alt="Tameez studio athlete wearing illustrated boxing gloves"
+                  width={1122}
+                  height={1402}
                   loading="lazy"
                 />
               </div>
@@ -956,6 +960,8 @@ export default function Storefront({
               <div className="detail-gallery">
                 <img
                   className="main-product-image"
+                  width={1280}
+                  height={1280}
                   src={product.images[activeImage] || product.image}
                   alt={product.name}
                 />
@@ -968,7 +974,7 @@ export default function Storefront({
                         aria-label={`View product image ${i + 1}`}
                         aria-pressed={activeImage === i}
                       >
-                        <img src={im} alt="" />
+                        <img src={im} alt="" width={80} height={80} />
                       </button>
                     ))}
                   </div>
@@ -1168,6 +1174,7 @@ export default function Storefront({
               id="newsletter-email"
               name="email"
               type="email"
+              spellCheck={false}
               required
               placeholder="Your email address"
               autoComplete="email"
@@ -1306,6 +1313,9 @@ export default function Storefront({
                   <Icon name="search" />
                   <input
                     type="search"
+                    name="q"
+                    autoComplete="off"
+                    spellCheck={false}
                     aria-label="Search products"
                     placeholder="Try boxing gloves, blue, wraps…"
                     value={query}
@@ -1332,7 +1342,7 @@ export default function Storefront({
                         href={`/products/${p.slug}`}
                         onClick={() => setPanel(null)}
                       >
-                        <img src={p.image} alt="" />
+                        <img src={p.image} alt="" width={80} height={80} />
                         <div>
                           <h3>{p.name}</h3>
                           <span>{formatPrice(p.price)}</span>
@@ -1398,7 +1408,7 @@ export default function Storefront({
             >
               <Icon name="close" />
             </button>
-            <img src={quick.image} alt={quick.name} />
+            <img src={quick.image} alt={quick.name} width={1254} height={1254} />
             <div className="quick-copy">
               <span className="eyebrow">{quick.category}</span>
               <h2>{quick.name}</h2>

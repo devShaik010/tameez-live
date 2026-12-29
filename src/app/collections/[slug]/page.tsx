@@ -9,6 +9,7 @@ export default async function Page({
   const { slug } = await params;
   return (
     <Storefront
+      key={slug}
       initialProducts={await storefrontCatalog()}
       view="collection"
       slug={slug}

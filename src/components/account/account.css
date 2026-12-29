@@ -363,6 +363,8 @@
   color: var(--account-muted);
   margin: 24px 0 0;
 }
+.auth-inner .auth-switch { margin-top: 24px; }
+.auth-switch a, .account-form > .account-text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .auth-footer {
   font-size: 11px;
   color: var(--account-muted);
@@ -982,4 +984,10 @@
     animation: none !important;
     transition: none !important;
   }
+}
+@media (max-width: 700px) {
+  .account-form input:not([type="checkbox"]):not([type="radio"]),
+  .account-form select, .account-form textarea { font-size: 16px; }
+  .auth-content { padding-inline: 20px; }
+  .auth-inner { margin: 32px auto auto; padding: 0 0 24px; }
 }

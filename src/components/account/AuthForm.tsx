@@ -123,6 +123,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                   <input
                     name="email"
                     type="email"
+                    spellCheck={false}
                     autoComplete="email"
                     required
                     maxLength={254}
@@ -211,8 +212,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       </section>
       <aside className="auth-image">
         <img
-          src="/images/campaigns/tameez-night.webp"
-          alt="Tameez athletes ready for the next round"
+          src="/images/studio/model-hero-portrait.webp"
+          alt="Tameez studio athlete wearing illustrated boxing gloves"
+          width={1122}
+          height={1402}
         />
         <div>
           <p>
