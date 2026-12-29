@@ -1,0 +1,60 @@
+import { listProducts } from "./commerce";
+import type { Product } from "@/lib/catalog";
+type RecordProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  category: string;
+  sport: string;
+  pricePaise: number;
+  compareAtPaise: number | null;
+  image: string;
+  images: string[];
+  features: string[];
+  featured: boolean;
+  variants: {
+    id: string;
+    sku: string;
+    size: string;
+    color: string;
+    colorHex: string;
+    stock: number;
+    active: boolean;
+  }[];
+};
+export async function storefrontCatalog(): Promise<Product[]> {
+  const all: RecordProduct[] = [];
+  let page = 1;
+  while (true) {
+    const batch = await listProducts(
+      new URL(`http://internal/products?pageSize=100&page=${page}`),
+    );
+    all.push(...(batch.items as RecordProduct[]));
+    if (all.length >= batch.total || page >= 100) break;
+    page++;
+  }
+  return all.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    category: p.category,
+    sport: p.sport,
+    price: p.pricePaise / 100,
+    originalPrice: p.compareAtPaise ? p.compareAtPaise / 100 : undefined,
+    image: p.image,
+    images: p.images,
+    features: p.features,
+    featured: p.featured,
+    colors: [
+      ...new Map(
+        p.variants
+          .filter((v) => v.active)
+          .map((v) => [v.color, { name: v.color, hex: v.colorHex }]),
+      ).values(),
+    ],
+    sizes: [...new Set(p.variants.filter((v) => v.active).map((v) => v.size))],
+    variants: p.variants.filter((v) => v.active),
+  }));
+}

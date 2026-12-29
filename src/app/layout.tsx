@@ -1,25 +1,38 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
-import { LogoLoader } from "@/components/LogoLoader";
+import { Poppins, Barlow_Condensed } from "next/font/google";
+import CommerceProvider from "@/components/account/CommerceSync";
+import { SessionProvider } from "@/components/account/SessionProvider";
 import "./globals.css";
-
-const poppins = Poppins({
+import "./refinements.css";
+const body = Poppins({
   subsets: ["latin"],
-  variable: "--font-poppins",
-  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-body",
+  weight: ["400", "500", "600", "700"],
 });
-
+const display = Barlow_Condensed({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["600", "700", "800", "900"],
+});
 export const metadata: Metadata = {
-  title: "Tameez Live",
-  description: "Tameez Live e-commerce platform",
+  title: {
+    default: "TAMEEZ LIVE — Made for the fight",
+    template: "%s | TAMEEZ LIVE",
+  },
+  description:
+    "Discover Tameez boxing gloves, training essentials and fight equipment. Built for the work. Made for the fight.",
 };
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en">
-      <body className={poppins.variable}>
-        <LogoLoader />
-        <div className="site-shell">{children}</div>
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className={`${body.variable} ${display.variable}`}>
+        <SessionProvider>
+          <CommerceProvider>{children}</CommerceProvider>
+        </SessionProvider>
       </body>
     </html>
   );

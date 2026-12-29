@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local operator credentials and test artifacts
+.local/
+playwright-report/
+test-results/
+
+/uploads/

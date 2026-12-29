@@ -1,0 +1,62 @@
+name: tameez-live
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tameez}
+      POSTGRES_DB: ${POSTGRES_DB:-tameez}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tameez}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-tameez}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NODE_ENV: production
+      ALLOW_SAMPLE_SEED: ${ALLOW_SAMPLE_SEED:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Tameez administrator}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  app:
+    build:
+      context: .
+      target: runner
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tameez}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-tameez}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ALLOW_INSECURE_LOCAL_HTTP: ${ALLOW_INSECURE_LOCAL_HTTP:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      SHIPPING_PAISE: ${SHIPPING_PAISE:-0}
+      FREE_SHIPPING_THRESHOLD_PAISE: ${FREE_SHIPPING_THRESHOLD_PAISE:-0}
+    volumes:
+      - media_data:/app/uploads
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  media_data:

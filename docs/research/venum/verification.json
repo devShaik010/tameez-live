@@ -1,0 +1,20 @@
+{
+  "origin": "http://127.0.0.1:3000",
+  "checks": [
+    "Desktop homepage renders with loaded images",
+    "Search filters results, handles empty state and Escape",
+    "Wishlist persists across navigation and reload",
+    "Missing-size inline error and focus; size guide returns to quick add",
+    "Sized product, quantity, bag persistence and honest checkout review",
+    "Category filters and price sort work",
+    "Product details, size guide and information accordion",
+    "Bag line removal and empty state",
+    "Launch email preference explicitly remains local",
+    "All linked information pages render",
+    "Mobile menu, navigation and no overflow on key routes",
+    "320px homepage, collection and product remain within viewport",
+    "No browser runtime errors"
+  ],
+  "errors": [],
+  "checkedAt": "2026-12-27T23:32:30.139Z"
+}

@@ -1,0 +1,17 @@
+{
+  "origin": "http://localhost:3000",
+  "checks": [
+    "Live product stock, size feedback and authenticated checkout entry",
+    "Signup creates a customer and restores the saved bag into the account",
+    "Saved address, authoritative quote and unpaid order creation reserve exactly one unit",
+    "Authenticated order-number tracking opens the owned order timeline",
+    "Customer cannot access admin APIs and cross-origin mutation is rejected",
+    "Customer cancellation updates the timeline and restores stock",
+    "Account order history and saved addresses display database records",
+    "Fresh-device checkout hydrates the server bag without localStorage and fits mobile",
+    "Sign out revokes the session",
+    "No customer browser runtime errors"
+  ],
+  "errors": [],
+  "checkedAt": "2026-12-28T00:26:23.630Z"
+}
