@@ -1,0 +1,63 @@
+/* Tameez studio: product colour carries the page; motion stays close to the gear. */
+.studio-hero { background: #262626; min-height: 580px; }
+.studio-hero::after { background: linear-gradient(90deg, #19191933, transparent 62%); }
+.studio-hero .hero-content { background: transparent; }
+.studio-hero .hero-title { font-size: clamp(76px, 7.4vw, 128px); line-height: .91; letter-spacing: -.025em; max-width: 650px; }
+.studio-hero .hero-title em { font-style: normal; color: white; }
+.studio-hero .hero-content > p { margin-top: 24px; margin-bottom: 30px; font-size: 14px; }
+.strike-feature { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; background: #f7f7f5; min-height: 650px; overflow: hidden; padding: 28px 5.5%; }
+.strike-feature-copy { position: relative; z-index: 2; padding: 55px 0; max-width: 450px; }
+.studio-caption { display: block; font-size: 12px; color: #6c6c6c; margin-bottom: 18px; }
+.strike-feature h2 { font-family: var(--display); font-size: clamp(52px, 5.3vw, 88px); line-height: .98; letter-spacing: -.02em; font-weight: 700; margin: 0 0 24px; }
+.strike-feature p { max-width: 340px; font-size: 13px; line-height: 1.9; color: #686868; margin-bottom: 28px; }
+.glove-stage { position: relative; height: 580px; min-width: 0; perspective: 1100px; isolation: isolate; background: #f7f7f5; }
+.stage-glove { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transform: rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg)); transition: transform .35s ease-out; }
+.stage-type { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-90deg); font-family: var(--display); font-size: clamp(115px, 15vw, 235px); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #e4e4e0; z-index: 0; }
+.studio-editorial { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 0; background: #252525; }
+.studio-editorial .campaign-card { width: 100%; min-width: 0; min-height: 620px; aspect-ratio: 4 / 4.3; padding: 40px; }
+.studio-editorial .campaign-card > img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.studio-editorial .campaign-card::after { background: linear-gradient(0deg, #111c 0%, transparent 58%); }
+.studio-editorial .campaign-card h2 { font-size: clamp(38px, 4vw, 64px); max-width: 420px; line-height: 1; letter-spacing: -.02em; text-transform: none; margin-bottom: 20px; }
+.studio-editorial .campaign-link { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.disciplines .discipline-card { background: #272727; }
+.disciplines .discipline-card img { object-position: center; }
+.disciplines .discipline-card::after { background: linear-gradient(0deg, #111d 0%, transparent 55%); }
+.brand-story .studio-caption { color: #b4b4b4; }
+.brand-story .story-image img { object-position: center 28%; }
+.product-image { aspect-ratio: 1; }
+.product-image img { object-fit: contain; }
+.detail-gallery .main-product-image { object-fit: contain; background: #f5f5f3; }
+.image-thumbnails { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 80px)); gap: 10px; padding: 12px; }
+.image-thumbnails button { overflow: hidden; aspect-ratio: 1; }
+.image-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
+.image-thumbnails button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (min-width: 1500px) { .strike-feature { padding-left: max(5.5%, calc((100vw - 1600px) / 2)); padding-right: max(5.5%, calc((100vw - 1600px) / 2)); } }
+@media (min-width: 701px) and (max-width: 1050px) {
+  .studio-hero { min-height: 560px; }
+  .studio-hero .hero-title { font-size: 78px; max-width: 400px; }
+  .studio-hero .hero-image img { object-position: 62% center; }
+  .strike-feature { min-height: 520px; }
+  .glove-stage { height: 480px; }
+  .studio-editorial .campaign-card { min-height: 500px; padding: 28px; }
+}
+@media (max-width: 700px) {
+  .studio-hero { height: 760px; min-height: 650px; max-height: none; }
+  .studio-hero .hero-image { height: 64%; }
+  .studio-hero .hero-image img { object-position: 72% top; }
+  .studio-hero::after { background: linear-gradient(0deg, #262626 0%, #262626 35%, #26262600 68%); }
+  .studio-hero .hero-content { padding: 32px 24px 38px; justify-content: flex-end; }
+  .studio-hero .hero-title { font-size: clamp(66px, 17.5vw, 96px); max-width: 440px; margin-bottom: 0; }
+  .studio-hero .hero-content > p { font-size: 12px; margin-top: 22px; margin-bottom: 24px; max-width: 280px; }
+  .strike-feature { grid-template-columns: 1fr; padding: 44px 24px 20px; min-height: 0; }
+  .strike-feature-copy { padding: 0; }
+  .strike-feature h2 { font-size: clamp(50px, 13vw, 72px); margin-bottom: 20px; }
+  .strike-feature p { font-size: 12px; }
+  .glove-stage { height: 420px; margin-top: 12px; }
+  .stage-type { font-size: 155px; }
+  .studio-editorial { grid-template-columns: 1fr; }
+  .studio-editorial .campaign-card { min-height: 540px; aspect-ratio: 4 / 5; padding: 28px 24px; }
+  .studio-editorial .campaign-card h2 { font-size: 48px; max-width: 330px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-glove, .product-image img, .campaign-card > img { transition: none; transform: none; }
+}

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { formatPrice, type Product } from "@/lib/catalog";
+import { GloveStage, StudioMotion } from "./StudioMotion";
 
 type CartLine = { id: string; size: string; color: string; quantity: number };
 type Panel = "cart" | "search" | "menu" | null;
@@ -619,12 +620,13 @@ export default function Storefront({
       <main id="main" tabIndex={-1}>
         {view === "home" && (
           <>
-            <section className="hero">
+            <StudioMotion />
+            <section className="hero studio-hero">
               <div className="hero-image">
                 <img
-                  src="/images/campaigns/tameez-night.webp"
-                  alt="Adult and younger Tameez athletes wearing red and blue boxing gloves in a Middle Eastern courtyard at night"
-                  width={1923}
+                  src="/images/studio/model-strike-wide.webp"
+                  alt="Tameez studio athlete wearing the original red and blue Strike boxing gloves"
+                  width={1922}
                   height={818}
                   fetchPriority="high"
                 />
@@ -634,14 +636,12 @@ export default function Storefront({
                   <i /> THE NEXT ROUND STARTS HERE
                 </span>
                 <h1 className="hero-title">
-                  MADE FOR
+                  BRING YOUR
                   <br />
-                  THE <em>FIGHT.</em>
+                  <em>OWN FIGHT.</em>
                 </h1>
                 <p>
-                  Boxing gloves and training essentials.
-                  <br />
-                  Find your fit. Make the next round yours.
+                  Your gloves. Your colour. Your next round.
                 </p>
                 <Link
                   className="button button-light"
@@ -665,7 +665,16 @@ export default function Storefront({
                 THE LATEST DROP <Icon name="arrow" size={18} />
               </Link>
             </div>
-            <section className="section bestsellers">
+            <section className="strike-feature" aria-labelledby="strike-feature-title" data-reveal>
+              <div className="strike-feature-copy">
+                <span className="studio-caption">Strike boxing gloves</span>
+                <h2 id="strike-feature-title">Colour with<br />character.</h2>
+                <p>Original artwork. A signature Tameez finish. Meet the red-and-blue pair that brings your personality into the ring.</p>
+                <Link className="button button-dark" href="/products/strike-boxing-gloves">Meet Strike <Icon name="arrow" size={18} /></Link>
+              </div>
+              <GloveStage />
+            </section>
+            <section className="section bestsellers" data-reveal>
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">EXPLORE THE COLLECTION</span>
@@ -677,76 +686,54 @@ export default function Storefront({
               </div>
               <div className="product-grid">
                 {products
-                  .filter((p) => p.featured)
+                  .filter((p) => p.featured || p.category === "Accessories")
                   .slice(0, 4)
                   .map(card)}
               </div>
             </section>
-            <section className="campaign-grid">
+            <section className="campaign-grid studio-editorial" aria-label="Train with Tameez" data-reveal>
               <Link className="campaign-card" href="/collections/gloves">
-                <img
-                  src="/images/catalog/intro-01.webp"
-                  alt="Green Tameez boxing gloves"
-                  loading="lazy"
-                />
+                <img src="/images/studio/model-hero-portrait.webp" alt="Tameez studio athlete in a boxing stance wearing illustrated gloves" loading="lazy" width={1024} height={1280} />
                 <div>
-                  <span className="eyebrow">APEX COLLECTION</span>
-                  <h2>
-                    STAND OUT.
-                    <br />
-                    HIT DIFFERENT.
-                  </h2>
-                  <span className="campaign-link">
-                    Explore the collection <Icon name="arrow" />
-                  </span>
+                  <h2>Make it your round.</h2>
+                  <span className="campaign-link">Explore boxing gloves <Icon name="arrow" /></span>
                 </div>
               </Link>
-              <Link className="campaign-card" href="/collections/new">
-                <img
-                  src="/images/catalog/intro-02.webp"
-                  alt="Red and blue Tameez boxing gloves"
-                  loading="lazy"
-                />
+              <Link className="campaign-card" href="/products/everyday-hand-wraps">
+                <img src="/images/studio/model-wraps.webp" alt="The same Tameez athlete preparing his hands with cobalt boxing wraps" loading="lazy" width={1024} height={1280} />
                 <div>
-                  <span className="eyebrow">COLOUR OUTSIDE THE LINES</span>
-                  <h2>
-                    A DIFFERENT
-                    <br />
-                    KIND OF COLOUR.
-                  </h2>
-                  <span className="campaign-link">
-                    Discover the latest <Icon name="arrow" />
-                  </span>
+                  <h2>Before the first bell.</h2>
+                  <span className="campaign-link">Discover hand wraps <Icon name="arrow" /></span>
                 </div>
               </Link>
             </section>
-            <section className="section disciplines">
+            <section className="section disciplines" data-reveal>
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">WHATEVER YOUR ARENA</span>
-                  <h2>Shop by training.</h2>
+                  <h2>Find your training partner.</h2>
                 </div>
-                <p>Different paths. The same fighting spirit.</p>
+                <p>A pair for every personality.</p>
               </div>
               <div className="discipline-grid">
                 {[
                   {
-                    title: "BOXING",
-                    href: "boxing",
-                    image: "/images/catalog/intro-06.webp",
-                    subtitle: "Find your rhythm.",
+                    title: "ILLUSTRATED GLOVES",
+                    href: "gloves",
+                    image: "/images/studio/hero-pair.webp",
+                    subtitle: "Wear your character.",
                   },
                   {
-                    title: "MUAY THAI",
-                    href: "muay-thai",
-                    image: "/images/catalog/hanging.webp",
-                    subtitle: "Make every strike count.",
+                    title: "COBALT COLLECTION",
+                    href: "gloves",
+                    image: "/images/studio/cobalt-pair.webp",
+                    subtitle: "A brighter kind of blue.",
                   },
                   {
-                    title: "TRAINING",
-                    href: "training",
-                    image: "/images/catalog/standing.webp",
-                    subtitle: "Earn the next round.",
+                    title: "HAND WRAPS",
+                    href: "accessories",
+                    image: "/images/studio/wraps-pair.webp",
+                    subtitle: "Start with the essentials.",
                   },
                 ].map((d) => (
                   <Link
@@ -772,6 +759,7 @@ export default function Storefront({
             </section>
             <section
               className="fit-section section"
+              data-reveal
               aria-labelledby="fit-title"
             >
               <div className="fit-intro">
@@ -808,16 +796,16 @@ export default function Storefront({
                 </p>
               </div>
             </section>
-            <section className="brand-story">
+            <section className="brand-story" data-reveal>
               <div className="story-image">
                 <img
-                  src="/images/catalog/intro-08.webp"
-                  alt="Tameez gloves hanging in a boxing ring"
+                  src="/images/studio/model-hero-portrait.webp"
+                  alt="Tameez studio athlete wearing illustrated boxing gloves"
                   loading="lazy"
                 />
               </div>
               <div className="story-content">
-                <span className="eyebrow">THE TAMEEZ MINDSET</span>
+                <span className="studio-caption">The Tameez mindset</span>
                 <h2>
                   RESPECT THE CRAFT.
                   <br />
@@ -833,7 +821,8 @@ export default function Storefront({
                 </Link>
               </div>
             </section>
-            <section className="care-section section">
+            <section className="care-section section"
+              data-reveal>
               <div>
                 <span className="eyebrow">Make it a habit</span>
                 <h2>After the final bell.</h2>

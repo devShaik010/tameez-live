@@ -44,8 +44,7 @@ export async function storefrontCatalog(): Promise<Product[]> {
     sport: p.sport,
     price: p.pricePaise / 100,
     originalPrice: p.compareAtPaise ? p.compareAtPaise / 100 : undefined,
-    image: p.image,
-    images: p.images,
+    ...studioMedia(p),
     features: p.features,
     featured: p.featured,
     colors: [
@@ -58,4 +57,16 @@ export async function storefrontCatalog(): Promise<Product[]> {
     sizes: [...new Set(p.variants.filter((v) => v.active).map((v) => v.size))],
     variants: p.variants.filter((v) => v.active),
   }));
+}
+
+// Only replace the original bundled catalogue media. Later admin uploads retain priority.
+function studioMedia(p: RecordProduct): Pick<Product, "image" | "images"> {
+  const studio = previewProducts.find((entry) =>
+    entry.slug === p.slug && entry.image.startsWith("/images/studio/") && entry.images.includes(p.image),
+  );
+  if (!studio) return { image: p.image, images: p.images };
+  return {
+    image: studio.image,
+    images: [...new Set([...studio.images, ...p.images])],
+  };
 }

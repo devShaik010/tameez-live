@@ -37,8 +37,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 4499,
-    image: "/images/catalog/intro-01.webp",
-    images: ["/images/catalog/intro-01.webp"],
+    image: "/images/studio/green-pair.webp",
+    images: ["/images/studio/green-pair.webp", "/images/catalog/intro-01.webp"],
     colors: [
       {
         name: "Forest",
@@ -65,8 +65,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 3999,
-    image: "/images/catalog/intro-02.webp",
-    images: ["/images/catalog/intro-02.webp"],
+    image: "/images/studio/strike-pair.webp",
+    images: ["/images/studio/strike-pair.webp", "/images/studio/model-strike-wide.webp", "/images/studio/strike-white.webp", "/images/catalog/intro-02.webp"],
     colors: [
       {
         name: "Red / Blue",
@@ -94,8 +94,8 @@ export const products: Product[] = [
     category: "Accessories",
     sport: "Boxing",
     price: 599,
-    image: "/images/catalog/intro-03.webp",
-    images: ["/images/catalog/intro-03.webp"],
+    image: "/images/studio/wraps-pair.webp",
+    images: ["/images/studio/wraps-pair.webp", "/images/studio/model-wraps.webp", "/images/catalog/intro-03.webp"],
     colors: [
       {
         name: "Cobalt",
@@ -120,8 +120,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 4999,
-    image: "/images/catalog/intro-04.webp",
-    images: ["/images/catalog/intro-04.webp"],
+    image: "/images/studio/hero-pair.webp",
+    images: ["/images/studio/hero-pair.webp", "/images/studio/model-hero-portrait.webp", "/images/catalog/intro-04.webp"],
     colors: [
       {
         name: "Multicolour",
@@ -148,8 +148,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 6499,
-    image: "/images/catalog/intro-05.webp",
-    images: ["/images/catalog/intro-05.webp"],
+    image: "/images/studio/hero-pair.webp",
+    images: ["/images/studio/hero-pair.webp", "/images/studio/model-hero-portrait.webp", "/images/catalog/intro-05.webp"],
     colors: [
       {
         name: "Onyx",
@@ -176,8 +176,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 2499,
-    image: "/images/catalog/intro-06.webp",
-    images: ["/images/catalog/intro-06.webp"],
+    image: "/images/studio/cobalt-pair.webp",
+    images: ["/images/studio/cobalt-pair.webp", "/images/catalog/intro-06.webp"],
     colors: [
       {
         name: "Blue",
@@ -204,8 +204,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 3999,
-    image: "/images/catalog/intro-07.webp",
-    images: ["/images/catalog/intro-07.webp"],
+    image: "/images/studio/cobalt-pair.webp",
+    images: ["/images/studio/cobalt-pair.webp", "/images/catalog/intro-07.webp"],
     colors: [
       {
         name: "Cobalt",
@@ -231,8 +231,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 5499,
-    image: "/images/catalog/intro-08.webp",
-    images: ["/images/catalog/intro-08.webp"],
+    image: "/images/studio/hero-pair.webp",
+    images: ["/images/studio/hero-pair.webp", "/images/studio/model-hero-portrait.webp", "/images/catalog/intro-08.webp"],
     colors: [
       {
         name: "Black",
@@ -259,8 +259,8 @@ export const products: Product[] = [
     category: "Gloves",
     sport: "Boxing",
     price: 5999,
-    image: "/images/catalog/intro-09.webp",
-    images: ["/images/catalog/intro-09.webp"],
+    image: "/images/studio/green-pair.webp",
+    images: ["/images/studio/green-pair.webp", "/images/catalog/intro-09.webp"],
     colors: [
       {
         name: "Forest",

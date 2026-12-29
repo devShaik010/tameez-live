@@ -4,6 +4,7 @@ import CommerceProvider from "@/components/account/CommerceSync";
 import { SessionProvider } from "@/components/account/SessionProvider";
 import "./globals.css";
 import "./refinements.css";
+import "./studio.css";
 const body = Poppins({
   subsets: ["latin"],
   variable: "--font-body",
