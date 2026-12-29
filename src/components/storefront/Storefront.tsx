@@ -58,6 +58,7 @@ function Icon({ name, ...props }: { name: string; size?: number }) {
       </>
     ),
     close: <path d="m5 5 14 14M19 5 5 19" />,
+    plus: <path d="M12 3v18M3 12h18" />,
     arrow: <path d="M3 12h17m-6-6 6 6-6 6" />,
     chevron: <path d="m7 10 5 5 5-5" />,
     truck: (
@@ -368,16 +369,15 @@ export default function Storefront({
           aria-label={`Quick add ${p.name}`}
           onClick={() => openQuick(p)}
         >
-          Quick add <span>+</span>
+          <Icon name="plus" size={28} />
         </button>
       </div>
       <div className="product-info">
-        <span className="product-category">
-          {p.category} / {p.sport}
-        </span>
+        <span className="product-card-label">{p.badge || "\u00a0"}</span>
         <Link href={`/products/${p.slug}`}>
           <h3>{p.name}</h3>
         </Link>
+        <p className="product-card-description">{p.category} · {p.colors.map((c) => c.name).join(" / ")}</p>
         <div className="product-price">
           {formatPrice(p.price)}{" "}
           {p.originalPrice && <del>{formatPrice(p.originalPrice)}</del>}
@@ -386,9 +386,7 @@ export default function Storefront({
           {p.colors.map((c) => (
             <span key={c.name} title={c.name} style={{ background: c.hex }} />
           ))}
-          <span className="color-count">
-            {p.colors.length} {p.colors.length === 1 ? "colour" : "colours"}
-          </span>
+
         </div>
       </div>
     </article>
@@ -684,7 +682,7 @@ export default function Storefront({
                   Shop all gear <Icon name="arrow" size={18} />
                 </Link>
               </div>
-              <div className="product-grid">
+              <div className="product-grid arrivals-rail" role="region" aria-label="Featured Tameez products" tabIndex={0}>
                 {products
                   .filter((p) => p.featured || p.category === "Accessories")
                   .slice(0, 4)
