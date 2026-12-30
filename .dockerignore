@@ -13,3 +13,8 @@ test-results
 .local
 
 uploads
+
+# Development material is not part of the runtime image.
+docs
+output
+.agents

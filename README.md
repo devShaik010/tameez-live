@@ -50,6 +50,7 @@ Sample products, specifications and prices require brand approval. Store support
 npm run check          # ESLint, TypeScript, translations and production build
 npm run check:backend  # actual PostgreSQL auth, commerce/concurrency, local SMTP tests
 npm run smoke          # customer journey, removed admin routes and session/mobile browser checks; app must be running
+npm run check:responsive # responsive storefront and dialog checks; app must be running
 ```
 
 Browser tests use isolated fixtures and clean up their own data. They require Playwright Chromium: `npx playwright install chromium`. They use `http://localhost:3000` by default. Set `STOREFRONT_URL` for another matching origin, with `APP_URL` configured on the server too. They create isolated fixtures without bootstrap credentials; never run fixtures against live customer data.
@@ -59,3 +60,7 @@ Browser tests use isolated fixtures and clean up their own data. They require Pl
 Use a reverse proxy with TLS, set `APP_URL=https://your-domain`, `COOKIE_SECURE=true` and `ALLOW_INSECURE_LOCAL_HTTP=false`. Trust forwarded client IPs only behind a proxy that replaces them (`TRUST_PROXY=true`); otherwise rate limits deliberately share a direct-connection bucket. Supply a restricted PostgreSQL application role/managed database connection for a public deployment, configure SMTP and a scheduled outbox worker, and back up both database and media volumes. Application logs/errors avoid returning internal database details.
 
 See [infrastructure](docs/backend/INFRASTRUCTURE.md), [commerce invariants](docs/backend/COMMERCE.md), and [API/schema contract](docs/backend/CONTRACT.md). Browser check artifacts are written under `output/`.
+
+## Project contents
+
+`src/` contains the customer website and its APIs. `public/` contains the logo and optimized images used by the storefront. `migrations/`, `scripts/` and `docs/backend/` support the customer database, mail, regression checks and deployment. Generated browser captures belong in ignored `output/`; retired prototype assets and design research are not shipped.
