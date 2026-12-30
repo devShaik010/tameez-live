@@ -1,4 +1,8 @@
 "use client";
+import { localizedFormMessages } from "@/i18n/validation";
+
+import { useI18n } from "@/i18n/LocaleProvider";
+
 import { useState, type FormEvent } from "react";
 import { type Address, errorMessage } from "@/lib/client-api";
 export type AddressInput = Omit<Address, "id">;
@@ -15,6 +19,7 @@ export default function AddressForm({
   submitLabel?: string;
   defaultAddress?: boolean;
 }) {
+  const { t, locale } = useI18n();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -41,10 +46,14 @@ export default function AddressForm({
     }
   }
   return (
-    <form className="account-form address-form" onSubmit={submit}>
+    <form
+      {...localizedFormMessages(locale, t)}
+      className="account-form address-form"
+      onSubmit={submit}
+    >
       <div className="form-columns">
         <label>
-          Recipient name
+          {t("Recipient name ")}
           <input
             name="name"
             autoComplete="shipping name"
@@ -55,7 +64,7 @@ export default function AddressForm({
           />
         </label>
         <label>
-          Phone number
+          {t("Phone number ")}
           <input
             name="phone"
             type="tel"
@@ -64,12 +73,12 @@ export default function AddressForm({
             required
             minLength={10}
             maxLength={20}
-            placeholder="Mobile number"
+            placeholder={t("Mobile number")}
           />
         </label>
       </div>
       <label>
-        Address line 1
+        {t("Address line 1 ")}
         <input
           name="line1"
           autoComplete="shipping address-line1"
@@ -77,11 +86,12 @@ export default function AddressForm({
           required
           minLength={5}
           maxLength={200}
-          placeholder="House, street and area"
+          placeholder={t("House, street and area")}
         />
       </label>
       <label>
-        Address line 2 <span className="account-muted">(optional)</span>
+        {t("Address line 2 ")}
+        <span className="account-muted">{t("(optional)")}</span>
         <input
           name="line2"
           autoComplete="shipping address-line2"
@@ -91,7 +101,7 @@ export default function AddressForm({
       </label>
       <div className="form-columns">
         <label>
-          City
+          {t("City ")}
           <input
             name="city"
             autoComplete="shipping address-level2"
@@ -102,7 +112,7 @@ export default function AddressForm({
           />
         </label>
         <label>
-          State
+          {t("State ")}
           <input
             name="state"
             autoComplete="shipping address-level1"
@@ -115,21 +125,21 @@ export default function AddressForm({
       </div>
       <div className="form-columns">
         <label>
-          PIN code
+          {t("PIN code ")}
           <input
             name="postalCode"
             autoComplete="shipping postal-code"
             inputMode="numeric"
             pattern="[1-9][0-9]{5}"
-            title="Enter a valid 6-digit Indian PIN code"
+            title={t("Enter a valid 6-digit Indian PIN code")}
             defaultValue={initial?.postalCode}
             required
             maxLength={6}
           />
         </label>
         <label>
-          Country
-          <input value="India" readOnly aria-readonly="true" />
+          {t("Country ")}
+          <input value={t("India")} readOnly aria-readonly="true" />
         </label>
       </div>
       <label className="check-label">
@@ -137,17 +147,18 @@ export default function AddressForm({
           name="isDefault"
           type="checkbox"
           defaultChecked={initial?.isDefault ?? defaultAddress}
-        />{" "}
-        Use as my default address
+        />
+        {t(" ")}
+        {t("Use as my default address ")}
       </label>
       {error && (
         <p className="account-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
       <div className="account-actions">
         <button className="account-button" type="submit" disabled={busy}>
-          {busy ? "Saving…" : submitLabel}
+          {t(busy ? "Saving…" : submitLabel)}
         </button>
         {onCancel && (
           <button
@@ -156,7 +167,7 @@ export default function AddressForm({
             onClick={onCancel}
             disabled={busy}
           >
-            Cancel
+            {t("Cancel ")}
           </button>
         )}
       </div>

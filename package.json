@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm run build",
+    "check": "npm run lint && npm run typecheck && npm run check:i18n && npm run build",
     "smoke": "node scripts/check-customer.mjs && node scripts/check-admin.mjs && node scripts/check-platform.mjs",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed": "tsx scripts/db-seed.ts",
@@ -24,7 +24,10 @@
     "check:admin": "node scripts/check-admin.mjs",
     "check:platform": "node scripts/check-platform.mjs",
     "check:backend": "npm run check:auth && npm run check:commerce && npm run check:mail",
-    "check:persistence": "node scripts/check-persistence.mjs"
+    "check:persistence": "node scripts/check-persistence.mjs",
+    "check:i18n": "tsx scripts/check-locale-messages.ts",
+    "check:localization": "node scripts/check-localization.mjs",
+    "check:localization:protected": "node scripts/check-localized-admin.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

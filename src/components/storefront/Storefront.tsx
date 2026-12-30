@@ -1,4 +1,9 @@
 "use client";
+import { localizedFormMessages } from "@/i18n/validation";
+
+import { useI18n } from "@/i18n/LocaleProvider";
+import { normalizeSearch } from "@/i18n/shared";
+
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useSession } from "@/components/account/SessionProvider";
@@ -12,6 +17,7 @@ import {
 } from "react";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { GloveStage, StudioMotion } from "./StudioMotion";
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 
 type CartLine = { id: string; size: string; color: string; quantity: number };
 type Panel = "cart" | "search" | "menu" | null;
@@ -59,6 +65,12 @@ function Icon({ name, ...props }: { name: string; size?: number }) {
     ),
     close: <path d="m5 5 14 14M19 5 5 19" />,
     plus: <path d="M12 3v18M3 12h18" />,
+    language: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
+      </>
+    ),
     arrow: <path d="M3 12h17m-6-6 6 6-6 6" />,
     chevron: <path d="m7 10 5 5 5-5" />,
     truck: (
@@ -91,14 +103,16 @@ function Icon({ name, ...props }: { name: string; size?: number }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-directional={name === "arrow" ? "true" : undefined}
     >
       {paths[name] || paths.arrow}
     </svg>
   );
 }
 function Brand() {
+  const { t } = useI18n();
   return (
-    <Link href="/" className="brand" aria-label="Tameez Live home">
+    <Link href="/" className="brand" aria-label={t("Tameez Live home")}>
       <img src="/logo.svg" alt="" width={74} height={74} />
     </Link>
   );
@@ -114,6 +128,7 @@ function Dialog({
   children: ReactNode;
   className?: string;
 }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const close = useEffectEvent(onClose);
   useEffect(() => {
@@ -161,7 +176,7 @@ function Dialog({
         className="modal"
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={t(title)}
         tabIndex={-1}
         ref={ref}
       >
@@ -180,6 +195,7 @@ export default function Storefront({
   slug?: string;
   initialProducts?: Product[];
 }) {
+  const { t, locale } = useI18n();
   const products = initialProducts;
   const categories = [...new Set(products.map((p) => p.category))];
   const { user } = useSession();
@@ -202,6 +218,10 @@ export default function Storefront({
   const [guide, setGuide] = useState(false);
   const [checkoutStage, setCheckoutStage] = useState(false);
   const product = products.find((p) => p.slug === slug);
+  const matchesSearch = (p: Product) =>
+    normalizeSearch(
+      `${p.name} ${p.category} ${p.sport} ${p.description} ${p.colors.map((c) => c.name).join(" ")} ${t(p.name)} ${t(p.category)} ${t(p.sport)} ${t(p.description)} ${p.colors.map((c) => t(c.name)).join(" ")}`,
+    ).includes(normalizeSearch(query));
   /* Hydrate saved browser state after SSR, preserving identical initial server/client markup. */
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -349,7 +369,7 @@ export default function Storefront({
         <Link href={`/products/${p.slug}`}>
           <img
             src={p.image}
-            alt={p.name}
+            alt={t(p.name)}
             loading="lazy"
             width={1280}
             height={1280}
@@ -358,7 +378,9 @@ export default function Storefront({
 
         <button
           className={`favorite-button ${wishlist.includes(p.id) ? "is-saved" : ""}`}
-          aria-label={`${wishlist.includes(p.id) ? "Remove" : "Save"} ${p.name}`}
+          aria-label={t(
+            `${wishlist.includes(p.id) ? "Remove" : "Save"} ${p.name}`,
+          )}
           aria-pressed={wishlist.includes(p.id)}
           onClick={() => toggleWish(p.id)}
         >
@@ -366,27 +388,33 @@ export default function Storefront({
         </button>
         <button
           className="quick-add"
-          aria-label={`Quick add ${p.name}`}
+          aria-label={t(`Quick add ${p.name}`)}
           onClick={() => openQuick(p)}
         >
           <Icon name="plus" size={28} />
         </button>
       </div>
       <div className="product-info">
-        <span className="product-card-label">{p.badge || "\u00a0"}</span>
+        <span className="product-card-label">{t(p.badge || "\u00a0")}</span>
         <Link href={`/products/${p.slug}`}>
-          <h3>{p.name}</h3>
+          <h3>{t(p.name)}</h3>
         </Link>
-        <p className="product-card-description">{p.category} · {p.colors.map((c) => c.name).join(" / ")}</p>
+        <p className="product-card-description">
+          {t(p.category)} · {t(p.colors.map((c) => c.name).join(" / "))}
+        </p>
         <div className="product-price">
-          {formatPrice(p.price)}{" "}
-          {p.originalPrice && <del>{formatPrice(p.originalPrice)}</del>}
+          {t(formatPrice(p.price))}
+          {t(" ")}
+          {p.originalPrice && <del>{t(formatPrice(p.originalPrice))}</del>}
         </div>
         <div className="color-dots">
           {p.colors.map((c) => (
-            <span key={c.name} title={c.name} style={{ background: c.hex }} />
+            <span
+              key={c.name}
+              title={t(c.name)}
+              style={{ background: c.hex }}
+            />
           ))}
-
         </div>
       </div>
     </article>
@@ -394,13 +422,16 @@ export default function Storefront({
   const options = (p: Product) => (
     <>
       <div className="option-heading">
-        <span>Colour — {color || p.colors[0]?.name || "Default"}</span>
+        <span>
+          {t("Colour — ")}
+          {t(color || p.colors[0]?.name || "Default")}
+        </span>
       </div>
       <div className="color-options">
         {p.colors.map((c) => (
           <button
             key={c.name}
-            aria-label={c.name}
+            aria-label={t(c.name)}
             aria-pressed={(color || p.colors[0]?.name || "Default") === c.name}
             className={
               (color || p.colors[0]?.name || "Default") === c.name
@@ -413,7 +444,10 @@ export default function Storefront({
         ))}
       </div>
       <div className="option-heading">
-        <span id="size-label">Choose your size {size && `— ${size}`}</span>
+        <span id="size-label">
+          {t("Choose your size ")}
+          {t(size && `— ${size}`)}
+        </span>
         <button
           className="text-button"
           onClick={() => {
@@ -422,7 +456,7 @@ export default function Storefront({
             setGuide(true);
           }}
         >
-          Size guide ↗
+          {t("Size guide ↗ ")}
         </button>
       </div>
       <div
@@ -445,24 +479,30 @@ export default function Storefront({
             }
             aria-pressed={size === s}
           >
-            {s}
+            {t(s)}
           </button>
         ))}
       </div>
       {sizeError && (
         <p className="field-error" id="size-error" role="alert">
-          Choose a size before adding this item to your bag.
+          {t("Choose a size before adding this item to your bag. ")}
         </p>
       )}
       <p className="stock-note">
-        {size
-          ? `${available(p, size, color || p.colors[0]?.name || "Default")} available in this size`
-          : "Select a size to check availability"}
+        {t(
+          size
+            ? `${available(p, size, color || p.colors[0]?.name || "Default")} available in this size`
+            : "Select a size to check availability",
+        )}
       </p>
       <button className="button button-red add-to-bag" onClick={() => add(p)}>
-        {size && available(p, size, color || p.colors[0]?.name || "Default") < 1
-          ? "Out of stock"
-          : "Add to bag"}{" "}
+        {t(
+          size &&
+            available(p, size, color || p.colors[0]?.name || "Default") < 1
+            ? "Out of stock"
+            : "Add to bag",
+        )}
+        {t(" ")}
         <Icon name="bag" size={18} />
       </button>
     </>
@@ -477,29 +517,29 @@ export default function Storefront({
             key={`${line.id}-${line.size}-${line.color}`}
           >
             <Link href={`/products/${p.slug}`}>
-              <img src={p.image} alt={p.name} />
+              <img src={p.image} alt={t(p.name)} />
             </Link>
             <div>
               <Link href={`/products/${p.slug}`}>
-                <h3>{p.name}</h3>
+                <h3>{t(p.name)}</h3>
               </Link>
               <p>
-                {line.color} / {line.size}
+                {t(line.color)} / {t(line.size)}
               </p>
-              <strong>{formatPrice(p.price)}</strong>
+              <strong>{t(formatPrice(p.price))}</strong>
               <div className="cart-line-bottom">
                 <div className="quantity-control">
                   <button
-                    aria-label={`Decrease ${p.name} quantity`}
-                    title={`${p.name} · ${line.size} · ${line.color}`}
+                    aria-label={t(`Decrease ${p.name} quantity`)}
+                    title={t(`${p.name} · ${line.size} · ${line.color}`)}
                     onClick={() => updateQty(index, -1)}
                   >
                     −
                   </button>
                   <span>{line.quantity}</span>
                   <button
-                    aria-label={`Increase ${p.name} quantity`}
-                    title={`${p.name} · ${line.size} · ${line.color}`}
+                    aria-label={t(`Increase ${p.name} quantity`)}
+                    title={t(`${p.name} · ${line.size} · ${line.color}`)}
                     disabled={line.quantity >= 20}
                     onClick={() => updateQty(index, 1)}
                   >
@@ -512,7 +552,7 @@ export default function Storefront({
                     setCart((lines) => lines.filter((_, i) => i !== index))
                   }
                 >
-                  Remove
+                  {t("Remove ")}
                 </button>
               </div>
             </div>
@@ -540,7 +580,9 @@ export default function Storefront({
   if (sort === "price-high")
     listing = [...listing].sort((a, b) => b.price - a.price);
   if (sort === "name")
-    listing = [...listing].sort((a, b) => a.name.localeCompare(b.name));
+    listing = [...listing].sort((a, b) =>
+      t(a.name).localeCompare(t(b.name), locale),
+    );
   const collectionTitle =
     view === "wishlist"
       ? "Your wishlist"
@@ -556,40 +598,49 @@ export default function Storefront({
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t("Skip to content ")}
       </a>
       <div className="announcement">
-        <span>TAMEEZ LIVE · BOXING GLOVES & TRAINING ESSENTIALS</span>
-        <span className="announcement-right">Your account · Your orders</span>
+        <span>{t("TAMEEZ LIVE · BOXING GLOVES & TRAINING ESSENTIALS")}</span>
+        <span className="announcement-right">
+          {t("Your account · Your orders")}
+        </span>
       </div>
       <header className="site-header">
         <div className="header-inner">
           <button
             className="icon-button mobile-toggle"
-            aria-label="Open navigation"
+            aria-label={t("Open navigation")}
             onClick={() => setPanel("menu")}
           >
             <Icon name="menu" />
           </button>
           <Brand />
-          <nav className="main-nav" aria-label="Main navigation">
+          <nav className="main-nav" aria-label={t("Main navigation")}>
             {nav.map((label, i) => (
               <Link key={label} href={navHref[i]}>
-                {label}
+                {t(label)}
               </Link>
             ))}
           </nav>
           <div className="header-actions">
+            <button
+              className="icon-button desktop-language-trigger"
+              aria-label={t("Language and navigation")}
+              onClick={() => setPanel("menu")}
+            >
+              <Icon name="language" />
+            </button>
             <Link
               className="icon-button account-link"
               href={user ? "/account" : "/login"}
-              aria-label={user ? "My account" : "Sign in"}
+              aria-label={t(user ? "My account" : "Sign in")}
             >
               <Icon name="account" />
             </Link>
             <button
               className="icon-button"
-              aria-label="Search products"
+              aria-label={t("Search products")}
               onClick={() => setPanel("search")}
             >
               <Icon name="search" />
@@ -597,7 +648,7 @@ export default function Storefront({
             <Link
               className="icon-button wishlist-link"
               href="/wishlist"
-              aria-label="Wishlist"
+              aria-label={t("Wishlist")}
             >
               <Icon name="heart" />
               {wishlist.length > 0 && (
@@ -606,7 +657,7 @@ export default function Storefront({
             </Link>
             <button
               className="icon-button bag-button"
-              aria-label={`Shopping bag, ${count} items`}
+              aria-label={t(`Shopping bag, ${count} items`)}
               onClick={() => setPanel("cart")}
             >
               <Icon name="bag" />
@@ -623,7 +674,9 @@ export default function Storefront({
               <div className="hero-image">
                 <img
                   src="/images/studio/model-strike-wide.webp"
-                  alt="Tameez studio athlete wearing the original red and blue Strike boxing gloves"
+                  alt={t(
+                    "Tameez studio athlete wearing the original red and blue Strike boxing gloves",
+                  )}
                   width={1922}
                   height={818}
                   fetchPriority="high"
@@ -631,87 +684,145 @@ export default function Storefront({
               </div>
               <div className="hero-content">
                 <span className="eyebrow">
-                  <i /> THE NEXT ROUND STARTS HERE
+                  <i />
+                  {t(" THE NEXT ROUND STARTS HERE ")}
                 </span>
                 <h1 className="hero-title">
-                  BRING YOUR
+                  {t("BRING YOUR ")}
                   <br />
-                  <em>OWN FIGHT.</em>
+                  <em>{t("OWN FIGHT.")}</em>
                 </h1>
-                <p>
-                  Your gloves. Your colour. Your next round.
-                </p>
+                <p>{t("Your gloves. Your colour. Your next round. ")}</p>
                 <Link
                   className="button button-light"
                   href="/collections/gloves"
                 >
-                  Shop boxing gloves <Icon name="arrow" size={19} />
+                  {t("Shop boxing gloves ")}
+                  <Icon name="arrow" size={19} />
                 </Link>
               </div>
               <span className="hero-side-label">
-                DISCIPLINE OVER EVERYTHING.
+                {t("DISCIPLINE OVER EVERYTHING. ")}
               </span>
             </section>
             <div className="category-strip">
               <Link href="/collections/gloves">
-                BOXING GLOVES <Icon name="arrow" size={18} />
+                {t("BOXING GLOVES ")}
+                <Icon name="arrow" size={18} />
               </Link>
               <Link href="/collections/training">
-                TRAINING ESSENTIALS <Icon name="arrow" size={18} />
+                {t("TRAINING ESSENTIALS ")}
+                <Icon name="arrow" size={18} />
               </Link>
               <Link href="/collections/new">
-                THE LATEST DROP <Icon name="arrow" size={18} />
+                {t("THE LATEST DROP ")}
+                <Icon name="arrow" size={18} />
               </Link>
             </div>
-            <section className="strike-feature" aria-labelledby="strike-feature-title" data-reveal>
+            <section
+              className="strike-feature"
+              aria-labelledby="strike-feature-title"
+              data-reveal
+            >
               <div className="strike-feature-copy">
-                <span className="studio-caption">Strike boxing gloves</span>
-                <h2 id="strike-feature-title">Colour with<br />character.</h2>
-                <p>Original artwork. A signature Tameez finish. Meet the red-and-blue pair that brings your personality into the ring.</p>
-                <Link className="button button-dark" href="/products/strike-boxing-gloves">Meet Strike <Icon name="arrow" size={18} /></Link>
+                <span className="studio-caption">
+                  {t("Strike boxing gloves")}
+                </span>
+                <h2 id="strike-feature-title">
+                  {t("Colour with")}
+                  <br />
+                  {t("character.")}
+                </h2>
+                <p>
+                  {t(
+                    "Original artwork. A signature Tameez finish. Meet the red-and-blue pair that brings your personality into the ring.",
+                  )}
+                </p>
+                <Link
+                  className="button button-dark"
+                  href="/products/strike-boxing-gloves"
+                >
+                  {t("Meet Strike ")}
+                  <Icon name="arrow" size={18} />
+                </Link>
               </div>
               <GloveStage />
             </section>
             <section className="section bestsellers" data-reveal>
               <div className="section-heading">
                 <div>
-                  <span className="eyebrow">EXPLORE THE COLLECTION</span>
-                  <h2>Find your next pair.</h2>
+                  <span className="eyebrow">{t("EXPLORE THE COLLECTION")}</span>
+                  <h2>{t("Find your next pair.")}</h2>
                 </div>
                 <Link className="underlined-link" href="/collections/all">
-                  Shop all gear <Icon name="arrow" size={18} />
+                  {t("Shop all gear ")}
+                  <Icon name="arrow" size={18} />
                 </Link>
               </div>
-              <div className="product-grid arrivals-rail" role="region" aria-label="Featured Tameez products" tabIndex={0}>
+              <div
+                className="product-grid arrivals-rail"
+                role="region"
+                aria-label={t("Featured Tameez products")}
+                tabIndex={0}
+              >
                 {products
                   .filter((p) => p.featured || p.category === "Accessories")
                   .slice(0, 4)
                   .map(card)}
               </div>
             </section>
-            <section className="campaign-grid studio-editorial" aria-label="Train with Tameez" data-reveal>
+            <section
+              className="campaign-grid studio-editorial"
+              aria-label={t("Train with Tameez")}
+              data-reveal
+            >
               <Link className="campaign-card" href="/collections/gloves">
-                <img src="/images/studio/model-hero-portrait.webp" alt="Tameez studio athlete in a boxing stance wearing illustrated gloves" loading="lazy" width={1024} height={1280} />
+                <img
+                  src="/images/studio/model-hero-portrait.webp"
+                  alt={t(
+                    "Tameez studio athlete in a boxing stance wearing illustrated gloves",
+                  )}
+                  loading="lazy"
+                  width={1024}
+                  height={1280}
+                />
                 <div>
-                  <h2>Make it your round.</h2>
-                  <span className="campaign-link">Explore boxing gloves <Icon name="arrow" /></span>
+                  <h2>{t("Make it your round.")}</h2>
+                  <span className="campaign-link">
+                    {t("Explore boxing gloves ")}
+                    <Icon name="arrow" />
+                  </span>
                 </div>
               </Link>
-              <Link className="campaign-card" href="/products/everyday-hand-wraps">
-                <img src="/images/studio/model-wraps.webp" alt="The same Tameez athlete preparing his hands with cobalt boxing wraps" loading="lazy" width={1024} height={1280} />
+              <Link
+                className="campaign-card"
+                href="/products/everyday-hand-wraps"
+              >
+                <img
+                  src="/images/studio/model-wraps.webp"
+                  alt={t(
+                    "The same Tameez athlete preparing his hands with cobalt boxing wraps",
+                  )}
+                  loading="lazy"
+                  width={1024}
+                  height={1280}
+                />
                 <div>
-                  <h2>Before the first bell.</h2>
-                  <span className="campaign-link">Discover hand wraps <Icon name="arrow" /></span>
+                  <h2>{t("Before the first bell.")}</h2>
+                  <span className="campaign-link">
+                    {t("Discover hand wraps ")}
+                    <Icon name="arrow" />
+                  </span>
                 </div>
               </Link>
             </section>
             <section className="section disciplines" data-reveal>
               <div className="section-heading">
                 <div>
-                  <span className="eyebrow">WHATEVER YOUR ARENA</span>
-                  <h2>Find your training partner.</h2>
+                  <span className="eyebrow">{t("WHATEVER YOUR ARENA")}</span>
+                  <h2>{t("Find your training partner.")}</h2>
                 </div>
-                <p>A pair for every personality.</p>
+                <p>{t("A pair for every personality.")}</p>
               </div>
               <div className="discipline-grid">
                 {[
@@ -741,15 +852,15 @@ export default function Storefront({
                   >
                     <img
                       src={d.image}
-                      alt={`${d.title} training with Tameez equipment`}
+                      alt={t(`${d.title} training with Tameez equipment`)}
                       width={1254}
                       height={1254}
                       loading="lazy"
                     />
                     <div>
-                      <span>{d.subtitle}</span>
+                      <span>{t(d.subtitle)}</span>
                       <h3>
-                        {d.title}
+                        {t(d.title)}
                         <Icon name="arrow" />
                       </h3>
                     </div>
@@ -763,36 +874,38 @@ export default function Storefront({
               aria-labelledby="fit-title"
             >
               <div className="fit-intro">
-                <span className="eyebrow">Find your fit</span>
+                <span className="eyebrow">{t("Find your fit")}</span>
                 <h2 id="fit-title">
-                  The right weight.
+                  {t("The right weight. ")}
                   <br />
-                  For your next round.
+                  {t("For your next round. ")}
                 </h2>
                 <p>
-                  Glove sizes are measured in ounces. Start with your training
-                  type, then check the fit with your coach.
+                  {t(
+                    "Glove sizes are measured in ounces. Start with your training type, then check the fit with your coach. ",
+                  )}
                 </p>
                 <Link href="/pages/size-guide" className="button button-dark">
-                  Read the size guide
+                  {t("Read the size guide ")}
                 </Link>
               </div>
               <div className="fit-table">
                 <div>
-                  <strong>8–10 oz</strong>
-                  <span>Bag & pad work</span>
+                  <strong>{t("8–10 oz")}</strong>
+                  <span>{t("Bag & pad work")}</span>
                 </div>
                 <div>
-                  <strong>12–14 oz</strong>
-                  <span>Everyday training</span>
+                  <strong>{t("12–14 oz")}</strong>
+                  <span>{t("Everyday training")}</span>
                 </div>
                 <div>
-                  <strong>16–18 oz</strong>
-                  <span>Sparring, with your coach’s guidance</span>
+                  <strong>{t("16–18 oz")}</strong>
+                  <span>{t("Sparring, with your coach’s guidance")}</span>
                 </div>
                 <p>
-                  Use these as a starting point. Your body weight, wraps and gym
-                  requirements also matter.
+                  {t(
+                    "Use these as a starting point. Your body weight, wraps and gym requirements also matter. ",
+                  )}
                 </p>
               </div>
             </section>
@@ -800,58 +913,67 @@ export default function Storefront({
               <div className="story-image">
                 <img
                   src="/images/studio/model-hero-portrait.webp"
-                  alt="Tameez studio athlete wearing illustrated boxing gloves"
+                  alt={t(
+                    "Tameez studio athlete wearing illustrated boxing gloves",
+                  )}
                   width={1122}
                   height={1402}
                   loading="lazy"
                 />
               </div>
               <div className="story-content">
-                <span className="studio-caption">The Tameez mindset</span>
+                <span className="studio-caption">
+                  {t("The Tameez mindset")}
+                </span>
                 <h2>
-                  RESPECT THE CRAFT.
+                  {t("RESPECT THE CRAFT. ")}
                   <br />
-                  BRING THE <em>FIGHT.</em>
+                  {t("BRING THE ")}
+                  <em>{t("FIGHT.")}</em>
                 </h2>
                 <p>
-                  Tameez means respect. For your discipline. For your opponent.
-                  For the work nobody sees. We make fight gear for the people
-                  who keep showing up.
+                  {t(
+                    "Tameez means respect. For your discipline. For your opponent. For the work nobody sees. We make fight gear for the people who keep showing up. ",
+                  )}
                 </p>
                 <Link className="button button-light" href="/pages/our-story">
-                  This is Tameez <Icon name="arrow" size={18} />
+                  {t("This is Tameez ")}
+                  <Icon name="arrow" size={18} />
                 </Link>
               </div>
             </section>
-            <section className="care-section section"
-              data-reveal>
+            <section className="care-section section" data-reveal>
               <div>
-                <span className="eyebrow">Make it a habit</span>
-                <h2>After the final bell.</h2>
-                <p>A few simple steps to keep your gear ready.</p>
+                <span className="eyebrow">{t("Make it a habit")}</span>
+                <h2>{t("After the final bell.")}</h2>
+                <p>{t("A few simple steps to keep your gear ready.")}</p>
                 <Link href="/pages/care-guide" className="underlined-link">
-                  Read the care guide
+                  {t("Read the care guide ")}
                 </Link>
               </div>
               <ol>
                 <li>
-                  <strong>Air it out.</strong>
+                  <strong>{t("Air it out.")}</strong>
                   <span>
-                    Open the wrist straps and let your gloves dry after every
-                    session.
+                    {t(
+                      "Open the wrist straps and let your gloves dry after every session. ",
+                    )}
                   </span>
                 </li>
                 <li>
-                  <strong>Keep it clean.</strong>
+                  <strong>{t("Keep it clean.")}</strong>
                   <span>
-                    Use fresh wraps and wipe the outside with a lightly damp
-                    cloth.
+                    {t(
+                      "Use fresh wraps and wipe the outside with a lightly damp cloth. ",
+                    )}
                   </span>
                 </li>
                 <li>
-                  <strong>Skip the heat.</strong>
+                  <strong>{t("Skip the heat.")}</strong>
                   <span>
-                    Keep gloves away from radiators, dryers and direct sunlight.
+                    {t(
+                      "Keep gloves away from radiators, dryers and direct sunlight. ",
+                    )}
                   </span>
                 </li>
               </ol>
@@ -862,22 +984,30 @@ export default function Storefront({
           <>
             <section className="collection-header">
               <div className="breadcrumbs">
-                <Link href="/">Home</Link>
+                <Link href="/">{t("Home")}</Link>
                 <span>/</span>
                 <span>
-                  {view === "wishlist" ? "Wishlist" : slug.replaceAll("-", " ")}
+                  {t(
+                    view === "wishlist"
+                      ? "Wishlist"
+                      : slug.replaceAll("-", " "),
+                  )}
                 </span>
               </div>
               <span className="eyebrow">
-                {view === "wishlist"
-                  ? "SAVED FOR YOUR NEXT ROUND"
-                  : "TAMEEZ LIVE / FIGHT GEAR"}
+                {t(
+                  view === "wishlist"
+                    ? "SAVED FOR YOUR NEXT ROUND"
+                    : "TAMEEZ LIVE / FIGHT GEAR",
+                )}
               </span>
-              <h1>{collectionTitle}</h1>
+              <h1>{t(collectionTitle)}</h1>
               <p>
-                {view === "wishlist"
-                  ? "The gear you’ve got your eye on. Saved on this device."
-                  : "Purpose-built gear. A fighting spirit. Find what moves you."}
+                {t(
+                  view === "wishlist"
+                    ? "The gear you’ve got your eye on. Saved on this device."
+                    : "Purpose-built gear. A fighting spirit. Find what moves you.",
+                )}
               </p>
             </section>
             <section className="section collection-section">
@@ -890,27 +1020,30 @@ export default function Storefront({
                       onClick={() => setFilter(c)}
                       key={c}
                     >
-                      {c}
+                      {t(c)}
                     </button>
                   ))}
                 </div>
                 <div className="sort-control">
                   <span role="status" aria-live="polite">
-                    {listing.length}{" "}
-                    {listing.length === 1 ? "product" : "products"}
+                    {listing.length}
+                    {t(" ")}
+                    {t(listing.length === 1 ? "product" : "products")}
                   </span>
                   <label className="sr-only" htmlFor="sort">
-                    Sort products
+                    {t("Sort products ")}
                   </label>
                   <select
                     id="sort"
                     value={sort}
                     onChange={(e) => setSort(e.target.value)}
                   >
-                    <option value="featured">Featured</option>
-                    <option value="price-low">Price: low to high</option>
-                    <option value="price-high">Price: high to low</option>
-                    <option value="name">Name: A to Z</option>
+                    <option value="featured">{t("Featured")}</option>
+                    <option value="price-low">{t("Price: low to high")}</option>
+                    <option value="price-high">
+                      {t("Price: high to low")}
+                    </option>
+                    <option value="name">{t("Name: A to Z")}</option>
                   </select>
                 </div>
               </div>
@@ -922,17 +1055,22 @@ export default function Storefront({
                 <div className="empty-state">
                   <Icon name="heart" size={40} />
                   <h2>
-                    {view === "wishlist"
-                      ? "Your next favourites are out there."
-                      : "No gear in this selection."}
+                    {t(
+                      view === "wishlist"
+                        ? "Your next favourites are out there."
+                        : "No gear in this selection.",
+                    )}
                   </h2>
                   <p>
-                    {view === "wishlist"
-                      ? "Tap the heart on any product to save it here."
-                      : "Try another category to find your next training partner."}
+                    {t(
+                      view === "wishlist"
+                        ? "Tap the heart on any product to save it here."
+                        : "Try another category to find your next training partner.",
+                    )}
                   </p>
                   <Link className="button button-dark" href="/collections/all">
-                    Explore all gear <Icon name="arrow" />
+                    {t("Explore all gear ")}
+                    <Icon name="arrow" />
                   </Link>
                 </div>
               )}
@@ -942,7 +1080,7 @@ export default function Storefront({
         {view === "product" && product && (
           <>
             <div className="breadcrumbs section">
-              <Link href="/">Home</Link>
+              <Link href="/">{t("Home")}</Link>
               <span>/</span>
               <Link
                 href={
@@ -951,10 +1089,10 @@ export default function Storefront({
                     : "/collections/gloves"
                 }
               >
-                {product.category}
+                {t(product.category)}
               </Link>
               <span>/</span>
-              <span>{product.name}</span>
+              <span>{t(product.name)}</span>
             </div>
             <section className="product-detail section">
               <div className="detail-gallery">
@@ -963,7 +1101,7 @@ export default function Storefront({
                   width={1280}
                   height={1280}
                   src={product.images[activeImage] || product.image}
-                  alt={product.name}
+                  alt={t(product.name)}
                 />
                 {product.images.length > 1 && (
                   <div className="image-thumbnails">
@@ -971,7 +1109,7 @@ export default function Storefront({
                       <button
                         key={im}
                         onClick={() => setActiveImage(i)}
-                        aria-label={`View product image ${i + 1}`}
+                        aria-label={t(`View product image ${i + 1}`)}
                         aria-pressed={activeImage === i}
                       >
                         <img src={im} alt="" width={80} height={80} />
@@ -981,52 +1119,58 @@ export default function Storefront({
                 )}
               </div>
               <div className="detail-copy">
-                <span className="eyebrow">{product.sport} / Tameez</span>
-                <h1>{product.name}</h1>
+                <span className="eyebrow">
+                  {t(product.sport)}
+                  {t(" / Tameez")}
+                </span>
+                <h1>{t(product.name)}</h1>
                 <div className="detail-price">
-                  {formatPrice(product.price)}{" "}
+                  {t(formatPrice(product.price))}
+                  {t(" ")}
                   {product.originalPrice && (
-                    <del>{formatPrice(product.originalPrice)}</del>
+                    <del>{t(formatPrice(product.originalPrice))}</del>
                   )}
-                  <small>Inclusive of all taxes</small>
+                  <small>{t("Inclusive of all taxes")}</small>
                 </div>
-                <p>{product.description}</p>
+                <p>{t(product.description)}</p>
                 {options(product)}
                 <button
                   className="save-product text-button"
                   onClick={() => toggleWish(product.id)}
                 >
                   <Icon name="heart" size={18} />
-                  {wishlist.includes(product.id)
-                    ? "Saved to wishlist"
-                    : "Save to wishlist"}
+                  {t(
+                    wishlist.includes(product.id)
+                      ? "Saved to wishlist"
+                      : "Save to wishlist",
+                  )}
                 </button>
                 <div className="detail-accordions">
                   <details open>
-                    <summary>The details</summary>
+                    <summary>{t("The details")}</summary>
                     <ul>
                       {product.features.map((f) => (
-                        <li key={f}>{f}</li>
+                        <li key={f}>{t(f)}</li>
                       ))}
                     </ul>
                   </details>
                   <details>
-                    <summary>Delivery & returns</summary>
+                    <summary>{t("Delivery & returns")}</summary>
                     <p>
-                      Shipping availability and delivery estimates will be
-                      confirmed when ordering opens. For hygiene, try gloves
-                      with clean wraps and retain the original packaging.
+                      {t(
+                        "Shipping availability and delivery estimates will be confirmed when ordering opens. For hygiene, try gloves with clean wraps and retain the original packaging. ",
+                      )}
                     </p>
                     <Link href="/pages/shipping-returns">
-                      Read delivery & returns information ↗
+                      {t("Read delivery & returns information ↗ ")}
                     </Link>
                   </details>
                   <details>
-                    <summary>Care for your gear</summary>
+                    <summary>{t("Care for your gear")}</summary>
                     <p>
-                      Air dry after each session. Wipe clean with a damp cloth.
-                      Avoid direct heat and machine washing. Use clean hand
-                      wraps for every workout.
+                      {t(
+                        "Air dry after each session. Wipe clean with a damp cloth. Avoid direct heat and machine washing. Use clean hand wraps for every workout. ",
+                      )}
                     </p>
                   </details>
                 </div>
@@ -1034,9 +1178,10 @@ export default function Storefront({
             </section>
             <section className="section">
               <div className="section-heading">
-                <h2>KEEP YOUR CORNER STRONG.</h2>
+                <h2>{t("KEEP YOUR CORNER STRONG.")}</h2>
                 <Link href="/collections/all" className="underlined-link">
-                  Explore all gear <Icon name="arrow" />
+                  {t("Explore all gear ")}
+                  <Icon name="arrow" />
                 </Link>
               </div>
               <div className="product-grid">
@@ -1050,66 +1195,75 @@ export default function Storefront({
         )}
         {view === "product" && !product && (
           <section className="empty-state">
-            <h1>That gear isn’t in our corner.</h1>
+            <h1>{t("That gear isn’t in our corner.")}</h1>
             <Link className="button button-dark" href="/collections/all">
-              Explore all gear
+              {t("Explore all gear ")}
             </Link>
           </section>
         )}
         {view === "info" && <InfoPage slug={slug} />}
         {view === "checkout" && (
           <section className="section checkout-section">
-            <span className="eyebrow">YOUR NEXT ROUND</span>
-            <h1>Review your bag.</h1>
+            <span className="eyebrow">{t("YOUR NEXT ROUND")}</span>
+            <h1>{t("Review your bag.")}</h1>
             <p className="checkout-notice">
-              Storefront preview. Ordering and payments will be available when
-              the store launches.
+              {t(
+                "Storefront preview. Ordering and payments will be available when the store launches. ",
+              )}
             </p>
             {cart.length ? (
               <div className="checkout-grid">
                 <div>
                   {bagLines}
                   <Link className="underlined-link" href="/collections/all">
-                    ← Continue shopping
+                    {t("← Continue shopping ")}
                   </Link>
                 </div>
                 <div className="order-summary">
-                  <h2>Order summary</h2>
+                  <h2>{t("Order summary")}</h2>
                   <div>
-                    <span>Subtotal · {count} items</span>
-                    <strong>{formatPrice(subtotal)}</strong>
+                    <span>
+                      {t("Subtotal · ")}
+                      {count}
+                      {t(" items")}
+                    </span>
+                    <strong>{t(formatPrice(subtotal))}</strong>
                   </div>
                   <div>
-                    <span>Shipping</span>
-                    <span>Calculated at launch</span>
+                    <span>{t("Shipping")}</span>
+                    <span>{t("Calculated at launch")}</span>
                   </div>
                   <div className="summary-total">
-                    <strong>Subtotal</strong>
-                    <strong>{formatPrice(subtotal)}</strong>
+                    <strong>{t("Subtotal")}</strong>
+                    <strong>{t(formatPrice(subtotal))}</strong>
                   </div>
                   <p>
-                    Prices include taxes. This preview does not take payment or
-                    place an order.
+                    {t(
+                      "Prices include taxes. This preview does not take payment or place an order. ",
+                    )}
                   </p>
                   <button
                     className="button button-dark"
                     onClick={() => setCheckoutStage(true)}
                   >
-                    Check launch availability <Icon name="arrow" />
+                    {t("Check launch availability ")}
+                    <Icon name="arrow" />
                   </button>
                   {checkoutStage && (
                     <div className="availability-message" role="status">
-                      You’re early. Checkout isn’t open yet. Your bag is saved
-                      on this device so you can keep exploring.
+                      {t(
+                        "You’re early. Checkout isn’t open yet. Your bag is saved on this device so you can keep exploring. ",
+                      )}
                     </div>
                   )}
                 </div>
               </div>
             ) : (
               <div className="empty-state">
-                <h2>Your bag is ready for a fresh start.</h2>
+                <h2>{t("Your bag is ready for a fresh start.")}</h2>
                 <Link className="button button-dark" href="/collections/all">
-                  Find your gear <Icon name="arrow" />
+                  {t("Find your gear ")}
+                  <Icon name="arrow" />
                 </Link>
               </div>
             )}
@@ -1120,35 +1274,38 @@ export default function Storefront({
         <div>
           <Icon name="shield" />
           <span>
-            GEAR WITH PURPOSE<small>Designed for your daily discipline</small>
+            {t("GEAR WITH PURPOSE")}
+            <small>{t("Designed for your daily discipline")}</small>
           </span>
         </div>
         <div>
           <Icon name="truck" />
           <span>
-            READY FOR YOUR JOURNEY
-            <small>India’s next generation of fight gear</small>
+            {t("READY FOR YOUR JOURNEY ")}
+            <small>{t("India’s next generation of fight gear")}</small>
           </span>
         </div>
         <div>
           <Icon name="return" />
           <span>
-            IN YOUR CORNER<small>Care guidance for every round</small>
+            {t("IN YOUR CORNER")}
+            <small>{t("Care guidance for every round")}</small>
           </span>
         </div>
       </div>
       <section className="newsletter">
         <div>
-          <span className="eyebrow">GET IN OUR CORNER</span>
+          <span className="eyebrow">{t("GET IN OUR CORNER")}</span>
           <h2>
-            GET READY FOR
+            {t("GET READY FOR ")}
             <br />
-            YOUR NEXT ROUND.
+            {t("YOUR NEXT ROUND. ")}
           </h2>
         </div>
         <div>
-          <p>Get news about Tameez gear and collections.</p>
+          <p>{t("Get news about Tameez gear and collections.")}</p>
           <form
+            {...localizedFormMessages(locale, t)}
             onSubmit={async (e) => {
               e.preventDefault();
               try {
@@ -1168,7 +1325,7 @@ export default function Storefront({
             }}
           >
             <label className="sr-only" htmlFor="newsletter-email">
-              Email address
+              {t("Email address ")}
             </label>
             <input
               id="newsletter-email"
@@ -1176,17 +1333,19 @@ export default function Storefront({
               type="email"
               spellCheck={false}
               required
-              placeholder="Your email address"
+              placeholder={t("Your email address")}
               autoComplete="email"
             />
-            <button aria-label="Save email for launch" type="submit">
+            <button aria-label={t("Save email for launch")} type="submit">
               <Icon name="arrow" />
             </button>
           </form>
           <small>
-            {newsletter
-              ? "Your email has been saved. Thanks for joining the Tameez list."
-              : "Join the list for store updates. You can request removal through support."}
+            {t(
+              newsletter
+                ? "Your email has been saved. Thanks for joining the Tameez list."
+                : "Join the list for store updates. You can request removal through support.",
+            )}
           </small>
         </div>
       </section>
@@ -1195,71 +1354,76 @@ export default function Storefront({
           <div className="footer-brand">
             <Brand />
             <p>
-              Respect the craft.
+              {t("Respect the craft. ")}
               <br />
-              Bring the fight.
+              {t("Bring the fight. ")}
             </p>
           </div>
           <div>
-            <h3>Explore</h3>
-            <Link href="/collections/new">New arrivals</Link>
-            <Link href="/collections/gloves">Boxing gloves</Link>
-            <Link href="/collections/training">Training essentials</Link>
-            <Link href="/collections/all">All gear</Link>
+            <h3>{t("Explore")}</h3>
+            <Link href="/collections/new">{t("New arrivals")}</Link>
+            <Link href="/collections/gloves">{t("Boxing gloves")}</Link>
+            <Link href="/collections/training">{t("Training essentials")}</Link>
+            <Link href="/collections/all">{t("All gear")}</Link>
           </div>
           <div>
-            <h3>In your corner</h3>
-            <Link href="/pages/shipping-returns">Shipping & returns</Link>
-            <Link href="/pages/size-guide">Size guide</Link>
-            <Link href="/pages/faq">FAQs</Link>
-            <Link href="/pages/contact">Contact</Link>
+            <h3>{t("In your corner")}</h3>
+            <Link href="/pages/shipping-returns">
+              {t("Shipping & returns")}
+            </Link>
+            <Link href="/pages/size-guide">{t("Size guide")}</Link>
+            <Link href="/pages/faq">{t("FAQs")}</Link>
+            <Link href="/pages/contact">{t("Contact")}</Link>
           </div>
           <div>
-            <h3>The brand</h3>
-            <Link href="/pages/our-story">Our story</Link>
-            <Link href="/pages/care-guide">Gear care</Link>
-            <Link href="/wishlist">Your wishlist</Link>
-            <span className="footer-country">India / INR ₹</span>
+            <h3>{t("The brand")}</h3>
+            <Link href="/pages/our-story">{t("Our story")}</Link>
+            <Link href="/pages/care-guide">{t("Gear care")}</Link>
+            <Link href="/wishlist">{t("Your wishlist")}</Link>
+            <span className="footer-country">{t("India / INR ₹")}</span>
           </div>
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} Tameez Live. All rights reserved.
+            © {new Date().getFullYear()}
+            {t(" Tameez Live. All rights reserved. ")}
           </span>
           <div>
-            <Link href="/pages/privacy">Privacy policy</Link>
-            <Link href="/pages/terms">Terms of use</Link>
+            <Link href="/pages/privacy">{t("Privacy policy")}</Link>
+            <Link href="/pages/terms">{t("Terms of use")}</Link>
             <button className="text-button" onClick={() => setCookie(true)}>
-              Browser storage
+              {t("Browser storage ")}
             </button>
           </div>
-          <span className="footer-wordmark">TAMEEZ LIVE</span>
+          <span className="footer-wordmark">{t("TAMEEZ LIVE")}</span>
         </div>
       </footer>
       {panel && (
         <Dialog
-          title={
+          title={t(
             panel === "cart"
               ? "Your shopping bag"
               : panel === "search"
                 ? "Search products"
-                : "Navigation"
-          }
+                : "Navigation",
+          )}
           onClose={() => setPanel(null)}
           className={panel === "search" ? "search-backdrop" : "drawer-backdrop"}
         >
           <div className={`drawer ${panel === "search" ? "search-panel" : ""}`}>
             <div className="drawer-header">
               <h2>
-                {panel === "cart"
-                  ? `YOUR BAG (${count})`
-                  : panel === "search"
-                    ? "FIND YOUR FIGHT GEAR."
-                    : "TAMEEZ LIVE"}
+                {t(
+                  panel === "cart"
+                    ? `YOUR BAG (${count})`
+                    : panel === "search"
+                      ? "FIND YOUR FIGHT GEAR."
+                      : "TAMEEZ LIVE",
+                )}
               </h2>
               <button
                 className="icon-button"
-                aria-label="Close panel"
+                aria-label={t("Close panel")}
                 onClick={() => setPanel(null)}
               >
                 <Icon name="close" />
@@ -1272,36 +1436,44 @@ export default function Storefront({
                     <div className="drawer-body">{bagLines}</div>
                     <div className="drawer-footer">
                       <div className="bag-subtotal">
-                        <span>Subtotal</span>
-                        <strong>{formatPrice(subtotal)}</strong>
+                        <span>{t("Subtotal")}</span>
+                        <strong>{t(formatPrice(subtotal))}</strong>
                       </div>
-                      <p>Taxes included. Shipping confirmed at launch.</p>
+                      <p>
+                        {t("Taxes included. Shipping confirmed at launch.")}
+                      </p>
                       <Link
                         className="button button-red"
                         href="/checkout"
                         onClick={() => setPanel(null)}
                       >
-                        Review your bag <Icon name="arrow" />
+                        {t("Review your bag ")}
+                        <Icon name="arrow" />
                       </Link>
                       <button
                         className="text-button"
                         onClick={() => setPanel(null)}
                       >
-                        Continue shopping
+                        {t("Continue shopping ")}
                       </button>
                     </div>
                   </>
                 ) : (
                   <div className="empty-state">
                     <Icon name="bag" size={44} />
-                    <h3>Every fight starts somewhere.</h3>
-                    <p>Your bag is empty. Find the gear for your next round.</p>
+                    <h3>{t("Every fight starts somewhere.")}</h3>
+                    <p>
+                      {t(
+                        "Your bag is empty. Find the gear for your next round.",
+                      )}
+                    </p>
                     <Link
                       className="button button-dark"
                       href="/collections/all"
                       onClick={() => setPanel(null)}
                     >
-                      Explore the collection <Icon name="arrow" />
+                      {t("Explore the collection ")}
+                      <Icon name="arrow" />
                     </Link>
                   </div>
                 )}
@@ -1316,79 +1488,70 @@ export default function Storefront({
                     name="q"
                     autoComplete="off"
                     spellCheck={false}
-                    aria-label="Search products"
-                    placeholder="Try boxing gloves, blue, wraps…"
+                    aria-label={t("Search products")}
+                    placeholder={t("Try boxing gloves, blue, wraps…")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </div>
                 <p className="search-label">
-                  {query
-                    ? `Results for “${query}”`
-                    : "YOUR NEXT TRAINING PARTNER"}
+                  {t(
+                    query
+                      ? `Results for “${query}”`
+                      : "YOUR NEXT TRAINING PARTNER",
+                  )}
                 </p>
                 <div className="search-results">
-                  {products
-                    .filter(
-                      (p) =>
-                        !query ||
-                        `${p.name} ${p.category} ${p.sport} ${p.description} ${p.colors.map((c) => c.name).join(" ")}`
-                          .toLowerCase()
-                          .includes(query.toLowerCase()),
-                    )
-                    .map((p) => (
-                      <Link
-                        key={p.id}
-                        href={`/products/${p.slug}`}
-                        onClick={() => setPanel(null)}
-                      >
-                        <img src={p.image} alt="" width={80} height={80} />
-                        <div>
-                          <h3>{p.name}</h3>
-                          <span>{formatPrice(p.price)}</span>
-                        </div>
-                        <Icon name="arrow" size={18} />
-                      </Link>
-                    ))}
+                  {products.filter(matchesSearch).map((p) => (
+                    <Link
+                      key={p.id}
+                      href={`/products/${p.slug}`}
+                      onClick={() => setPanel(null)}
+                    >
+                      <img src={p.image} alt="" width={80} height={80} />
+                      <div>
+                        <h3>{t(p.name)}</h3>
+                        <span>{t(formatPrice(p.price))}</span>
+                      </div>
+                      <Icon name="arrow" size={18} />
+                    </Link>
+                  ))}
                 </div>
-                {query &&
-                  !products.some((p) =>
-                    `${p.name} ${p.category} ${p.sport} ${p.description} ${p.colors.map((c) => c.name).join(" ")}`
-                      .toLowerCase()
-                      .includes(query.toLowerCase()),
-                  ) && (
-                    <div className="empty-state">
-                      <h3>No matches this round.</h3>
-                      <p>Try a product name, colour or “gloves”.</p>
-                      <button
-                        className="text-button"
-                        onClick={() => setQuery("")}
-                      >
-                        Clear search
-                      </button>
-                    </div>
-                  )}
+                {query && !products.some(matchesSearch) && (
+                  <div className="empty-state">
+                    <h3>{t("No matches this round.")}</h3>
+                    <p>{t("Try a product name, colour or “gloves”.")}</p>
+                    <button
+                      className="text-button"
+                      onClick={() => setQuery("")}
+                    >
+                      {t("Clear search ")}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             {panel === "menu" && (
-              <nav className="mobile-menu" aria-label="Mobile navigation">
+              <nav className="mobile-menu" aria-label={t("Mobile navigation")}>
+                <LanguageSwitcher />
                 {nav.map((label, i) => (
                   <Link
                     key={label}
                     href={navHref[i]}
                     onClick={() => setPanel(null)}
                   >
-                    {label}
+                    {t(label)}
                     <Icon name="arrow" />
                   </Link>
                 ))}
                 <Link href="/wishlist" onClick={() => setPanel(null)}>
-                  Wishlist ({wishlist.length})<Icon name="heart" />
+                  {t("Wishlist (")}
+                  {wishlist.length})<Icon name="heart" />
                 </Link>
                 <Link href="/pages/contact" onClick={() => setPanel(null)}>
-                  Help & contact
+                  {t("Help & contact ")}
                 </Link>
-                <span>INDIA / INR ₹</span>
+                <span>{t("INDIA / INR ₹")}</span>
               </nav>
             )}
           </div>
@@ -1396,7 +1559,7 @@ export default function Storefront({
       )}
       {quick && (
         <Dialog
-          title={`Choose ${quick.name}`}
+          title={t(`Choose ${quick.name}`)}
           onClose={() => setQuick(null)}
           className="quick-backdrop"
         >
@@ -1404,21 +1567,27 @@ export default function Storefront({
             <button
               className="modal-close icon-button"
               onClick={() => setQuick(null)}
-              aria-label="Close quick add"
+              aria-label={t("Close quick add")}
             >
               <Icon name="close" />
             </button>
-            <img src={quick.image} alt={quick.name} width={1254} height={1254} />
+            <img
+              src={quick.image}
+              alt={t(quick.name)}
+              width={1254}
+              height={1254}
+            />
             <div className="quick-copy">
-              <span className="eyebrow">{quick.category}</span>
-              <h2>{quick.name}</h2>
-              <strong>{formatPrice(quick.price)}</strong>
+              <span className="eyebrow">{t(quick.category)}</span>
+              <h2>{t(quick.name)}</h2>
+              <strong>{t(formatPrice(quick.price))}</strong>
               {options(quick)}
               <Link
                 href={`/products/${quick.slug}`}
                 className="underlined-link"
               >
-                View full details <Icon name="arrow" size={16} />
+                {t("View full details ")}
+                <Icon name="arrow" size={16} />
               </Link>
             </div>
           </div>
@@ -1426,7 +1595,7 @@ export default function Storefront({
       )}
       {guide && (
         <Dialog
-          title="Glove size guide"
+          title={t("Glove size guide")}
           onClose={() => {
             setGuide(false);
             if (guideProduct) setQuick(guideProduct);
@@ -1441,45 +1610,47 @@ export default function Storefront({
                 if (guideProduct) setQuick(guideProduct);
                 setGuideProduct(null);
               }}
-              aria-label="Close size guide"
+              aria-label={t("Close size guide")}
             >
               <Icon name="close" />
             </button>
-            <span className="eyebrow">FIND YOUR FIT</span>
-            <h2>Glove size guide</h2>
+            <span className="eyebrow">{t("FIND YOUR FIT")}</span>
+            <h2>{t("Glove size guide")}</h2>
             <p>
-              Ounces describe glove weight. Choose for your training, body
-              weight and coach’s guidance.
+              {t(
+                "Ounces describe glove weight. Choose for your training, body weight and coach’s guidance. ",
+              )}
             </p>
             <table>
               <thead>
                 <tr>
-                  <th>Weight</th>
-                  <th>Recommended use</th>
+                  <th>{t("Weight")}</th>
+                  <th>{t("Recommended use")}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>8–10 oz</td>
-                  <td>Light bag and pad work</td>
+                  <td>{t("8–10 oz")}</td>
+                  <td>{t("Light bag and pad work")}</td>
                 </tr>
                 <tr>
-                  <td>12 oz</td>
-                  <td>General training</td>
+                  <td>{t("12 oz")}</td>
+                  <td>{t("General training")}</td>
                 </tr>
                 <tr>
-                  <td>14 oz</td>
-                  <td>Training and light sparring</td>
+                  <td>{t("14 oz")}</td>
+                  <td>{t("Training and light sparring")}</td>
                 </tr>
                 <tr>
-                  <td>16–18 oz</td>
-                  <td>Sparring, as advised by your coach</td>
+                  <td>{t("16–18 oz")}</td>
+                  <td>{t("Sparring, as advised by your coach")}</td>
                 </tr>
               </tbody>
             </table>
             <p>
-              Always try gloves with hand wraps. Children should train under a
-              qualified coach’s supervision.
+              {t(
+                "Always try gloves with hand wraps. Children should train under a qualified coach’s supervision. ",
+              )}
             </p>
           </div>
         </Dialog>
@@ -1488,14 +1659,16 @@ export default function Storefront({
         <div
           className="cookie-banner"
           role="region"
-          aria-label="Browser storage"
+          aria-label={t("Browser storage")}
         >
           <div>
-            <strong>Your bag stays with you.</strong>
+            <strong>{t("Your bag stays with you.")}</strong>
             <p>
-              Your guest bag stays in this browser. Sign in to keep your bag and
-              wishlist across devices.{" "}
-              <Link href="/pages/privacy">Privacy policy</Link>
+              {t(
+                "Your guest bag stays in this browser. Sign in to keep your bag and wishlist across devices.",
+              )}
+              {t(" ")}
+              <Link href="/pages/privacy">{t("Privacy policy")}</Link>
             </p>
           </div>
           <button
@@ -1507,13 +1680,14 @@ export default function Storefront({
               setCookie(false);
             }}
           >
-            Got it <Icon name="arrow" size={16} />
+            {t("Got it ")}
+            <Icon name="arrow" size={16} />
           </button>
         </div>
       )}
       {toast && (
         <div className="toast" role="status">
-          {toast}
+          {t(toast)}
         </div>
       )}
     </>
@@ -1521,6 +1695,7 @@ export default function Storefront({
 }
 
 function InfoPage({ slug }: { slug: string }) {
+  const { t } = useI18n();
   const content: Record<
     string,
     { title: string; subtitle: string; sections: [string, string][] }
@@ -1682,23 +1857,24 @@ function InfoPage({ slug }: { slug: string }) {
   return (
     <section className="info-page section">
       <div className="breadcrumbs">
-        <Link href="/">Home</Link>
+        <Link href="/">{t("Home")}</Link>
         <span>/</span>
-        <span>{page.subtitle}</span>
+        <span>{t(page.subtitle)}</span>
       </div>
-      <span className="eyebrow">TAMEEZ LIVE / IN YOUR CORNER</span>
-      <h1>{page.title}</h1>
-      <p className="info-subtitle">{page.subtitle}</p>
+      <span className="eyebrow">{t("TAMEEZ LIVE / IN YOUR CORNER")}</span>
+      <h1>{t(page.title)}</h1>
+      <p className="info-subtitle">{t(page.subtitle)}</p>
       <div className="info-sections">
         {page.sections.map(([title, text]) => (
           <section key={title}>
-            <h2>{title}</h2>
-            <p>{text}</p>
+            <h2>{t(title)}</h2>
+            <p>{t(text)}</p>
           </section>
         ))}
       </div>
       <Link href="/collections/all" className="button button-dark">
-        Explore the collection <Icon name="arrow" />
+        {t("Explore the collection ")}
+        <Icon name="arrow" />
       </Link>
     </section>
   );

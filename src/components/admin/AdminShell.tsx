@@ -1,4 +1,7 @@
 "use client";
+import { useI18n } from "@/i18n/LocaleProvider";
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
+
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 import Link from "next/link";
@@ -34,6 +37,7 @@ export default function AdminShell({
   name: string;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const path = usePathname();
   const router = useRouter();
   const { logout } = useSession();
@@ -53,8 +57,8 @@ export default function AdminShell({
   }
   const [open, setOpen] = useState(false);
   const nav = (
-    <nav aria-label="Admin navigation">
-      {links.map(({ href, name, Icon }) => (
+    <nav aria-label={t("Admin navigation")}>
+      {links.map(({ href, name: label, Icon }) => (
         <Link
           href={href}
           key={href}
@@ -62,7 +66,7 @@ export default function AdminShell({
           aria-current={path === href ? "page" : undefined}
         >
           <Icon size={18} />
-          {name}
+          {t(label)}
         </Link>
       ))}
     </nav>
@@ -71,13 +75,14 @@ export default function AdminShell({
     <div className="admin-root">
       <aside className="adm-sidebar">
         <Link className="adm-brand" href="/admin">
-          <img src="/logo.svg" alt="Tameez" />
-          <span>ADMINISTRATION</span>
+          <img src="/logo.svg" alt={t("Tameez")} />
+          <span>{t("ADMINISTRATION")}</span>
         </Link>
         {nav}
+        <LanguageSwitcher />
         <Link className="adm-store-link" href="/">
           <ExternalLink size={16} />
-          View storefront
+          {t("View storefront ")}
         </Link>
       </aside>
       <div className="adm-workspace">
@@ -85,35 +90,38 @@ export default function AdminShell({
           <Button
             className="adm-mobile-menu"
             variant="ghost"
-            aria-label="Open admin navigation"
+            aria-label={t("Open admin navigation")}
             onClick={() => setOpen(true)}
           >
             <Menu size={20} />
           </Button>
           <span>
             <ShieldCheck size={16} />
-            Store administration
+            {t("Store administration ")}
           </span>
           <div className="adm-topbar-account">
-            <span>{name}</span>
-            <Link href="/account">Account</Link>
+            <span>
+              <bdi dir="auto">{name}</bdi>
+            </span>
+            <Link href="/account">{t("Account")}</Link>
             <Button variant="secondary" onClick={signOut} disabled={signingOut}>
-              {signingOut ? "Signing out…" : "Sign out"}
+              {t(signingOut ? "Signing out…" : "Sign out")}
             </Button>
           </div>
         </header>
         <main className="adm-main">
           {logoutError && (
             <p className="adm-error" role="alert">
-              {logoutError}
+              {t(logoutError)}
             </p>
           )}
           {children}
         </main>
       </div>
-      <Dialog open={open} onOpenChange={setOpen} title="Administration">
+      <Dialog open={open} onOpenChange={setOpen} title={t("Administration")}>
         {nav}
-        <Link href="/">View storefront</Link>
+        <LanguageSwitcher />
+        <Link href="/">{t("View storefront")}</Link>
       </Dialog>
     </div>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/i18n/LocaleProvider";
+
 import * as React from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { Slot } from "@radix-ui/react-slot";
@@ -79,6 +81,7 @@ export function Dialog({
   description?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const returnFocus = React.useRef<HTMLElement | null>(null);
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -98,13 +101,13 @@ export function Dialog({
         >
           <div className="adm-dialog-heading">
             <div>
-              <RadixDialog.Title>{title}</RadixDialog.Title>
+              <RadixDialog.Title>{t(title)}</RadixDialog.Title>
               <RadixDialog.Description>
-                {description || "Review the details before saving."}
+                {t(description || "Review the details before saving.")}
               </RadixDialog.Description>
             </div>
             <RadixDialog.Close asChild>
-              <Button variant="ghost" aria-label="Close dialog">
+              <Button variant="ghost" aria-label={t("Close dialog")}>
                 <X size={18} />
               </Button>
             </RadixDialog.Close>

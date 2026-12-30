@@ -1,0 +1,472 @@
+/* The English presentation is retained. Arabic rules apply only under lang=ar. */
+.language-control {
+  display: inline-flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.language-error {
+  color: #ad211b;
+  font-size: 12px;
+  margin: 6px 0 0;
+  max-width: 240px;
+  line-height: 1.7;
+}
+.language-switch {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: #ededed;
+  border: 1px solid #dedede;
+  border-radius: 999px;
+  color: #1a1a1a;
+}
+.language-switch button {
+  min-width: 54px;
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  transition:
+    background-color 0.18s,
+    box-shadow 0.18s;
+  white-space: nowrap;
+}
+.language-switch button[lang="ar"] {
+  font-family: var(--font-arabic), sans-serif;
+}
+.language-switch button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 5px #0002;
+}
+.language-switch button:disabled {
+  cursor: wait;
+}
+.language-switch button:focus-visible {
+  outline: 2px solid #c72c25;
+  outline-offset: 1px;
+}
+.mobile-menu > .language-control {
+  display: flex;
+  margin-block: 8px 24px;
+}
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auth-topbar .auth-back {
+  align-self: center;
+}
+.account-header {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 84px;
+  gap: 12px 22px;
+  padding-block: 10px;
+}
+.account-header .language-control {
+  order: 3;
+}
+.adm-sidebar .language-control {
+  justify-content: center;
+}
+html[lang="ar"] body {
+  --font-body: var(--font-arabic);
+  --font-display: var(--font-arabic);
+  --body: var(--font-arabic), sans-serif;
+  --display: var(--font-arabic), sans-serif;
+  font-family: var(--font-arabic), sans-serif;
+  line-height: 1.8;
+}
+html[lang="ar"] :is(button, input, select, textarea) {
+  font-family: var(--font-arabic), sans-serif;
+}
+html[lang="ar"]
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    .eyebrow,
+    .studio-caption,
+    .announcement,
+    .hero-side-label,
+    .product-card-label,
+    .product-info,
+    .campaign-link,
+    .discipline-card,
+    .footer-country,
+    .account-kicker
+  ) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[lang="ar"] :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.45;
+}
+html[lang="ar"] .main-nav {
+  font-size: 12px;
+  letter-spacing: 0;
+  gap: 20px;
+}
+html[lang="ar"] .announcement {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+html[lang="ar"] .studio-hero .hero-image {
+  left: 0;
+  right: auto;
+  width: 56%;
+  mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+html[lang="ar"] .studio-hero .hero-image img {
+  object-position: 72% center;
+}
+html[lang="ar"] .studio-hero::after {
+  background: linear-gradient(270deg, #262626 0%, #262626 35%, transparent 72%);
+}
+html[lang="ar"] .studio-hero .hero-content {
+  padding-inline: var(--store-gutter);
+  align-items: flex-start;
+}
+html[lang="ar"] .studio-hero .hero-title {
+  font-size: clamp(42px, 4.6vw, 78px);
+  max-width: 520px;
+  line-height: 1.5;
+  font-weight: 800;
+}
+html[lang="ar"] .studio-hero .hero-content > p {
+  max-width: 440px;
+  line-height: 1.9;
+}
+html[lang="ar"] .strike-feature h2 {
+  font-size: clamp(32px, 3.5vw, 55px);
+  line-height: 1.65;
+}
+html[lang="ar"] .stage-type {
+  display: none;
+}
+html[lang="ar"] .section-heading h2 {
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.6;
+}
+html[lang="ar"] .section-heading > a {
+  gap: 10px;
+}
+html[lang="ar"] .product-info h3 {
+  font-size: 18px;
+  line-height: 1.8;
+  font-weight: 700;
+}
+html[lang="ar"] .product-info .product-card-description {
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 400;
+}
+html[lang="ar"] .product-card-label {
+  font-size: 14px;
+  line-height: 1.8;
+  min-height: 26px;
+}
+html[lang="ar"] .button {
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+html[lang="ar"] .product-price {
+  font-family: var(--font-arabic), sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+  unicode-bidi: isolate;
+}
+html[lang="ar"] .product-price del {
+  font-size: 12px;
+  margin-inline: 7px 0;
+}
+html[lang="ar"] .product-card .quick-add {
+  left: 12px;
+  right: auto;
+}
+html[lang="ar"] .product-card .favorite-button {
+  left: 10px;
+  right: auto;
+}
+html[lang="ar"] .studio-editorial .campaign-card h2 {
+  font-size: clamp(26px, 2.8vw, 42px);
+  line-height: 1.7;
+}
+html[lang="ar"] .discipline-card h3 {
+  font-size: 24px;
+  line-height: 1.8;
+}
+html[lang="ar"] :is(.fit-intro h2, .care-section h2, .brand-story h2) {
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.65;
+}
+html[lang="ar"] .fit-table span {
+  text-align: start;
+}
+html[lang="ar"] .brand-story .story-content {
+  text-align: start;
+}
+html[lang="ar"] .newsletter h2 {
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.7;
+}
+html[lang="ar"] .newsletter input {
+  text-align: start;
+}
+html[lang="ar"] .collection-header h1 {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.7;
+}
+html[lang="ar"] .detail-copy h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.7;
+}
+html[lang="ar"] .detail-accordions ul {
+  padding-left: 0;
+  padding-right: 20px;
+}
+html[lang="ar"] .drawer-backdrop {
+  justify-content: flex-start;
+}
+html[lang="ar"] .drawer-header h2 {
+  font-size: 24px;
+}
+html[lang="ar"] .mobile-menu a {
+  font-size: 22px;
+  line-height: 1.8;
+}
+html[lang="ar"] .modal h2 {
+  font-size: 26px;
+  line-height: 1.7;
+}
+html[lang="ar"] .modal .modal-close {
+  right: auto;
+  left: 12px;
+}
+html[lang="ar"] .search-results h3 {
+  font-family: var(--font-arabic), sans-serif;
+}
+html[lang="ar"] .size-guide-modal :is(th, td) {
+  text-align: start;
+}
+html[lang="ar"] .empty-state :is(h2, h3) {
+  font-size: 26px;
+  line-height: 1.7;
+}
+html[lang="ar"] :is(.detail-price, .cart-line strong, .bag-subtotal) {
+  unicode-bidi: isolate;
+}
+html[lang="ar"] svg[data-directional="true"],
+html[lang="ar"]
+  svg:is(
+    .lucide-arrow-left,
+    .lucide-arrow-right,
+    .lucide-arrow-up-right,
+    .lucide-arrow-up-left,
+    .lucide-chevron-left,
+    .lucide-chevron-right
+  ) {
+  transform: scaleX(-1);
+}
+html[lang="ar"]
+  input:is(
+    [type="email"],
+    [type="password"],
+    [type="tel"],
+    [type="url"],
+    [type="number"],
+    [inputmode="numeric"]
+  ) {
+  direction: ltr;
+  text-align: left;
+}
+html[lang="ar"] .password-field input {
+  padding-right: 15px;
+  padding-left: 48px;
+}
+html[lang="ar"] .password-field button {
+  right: auto;
+  left: 1px;
+}
+html[lang="ar"] .notice {
+  border-left: 0;
+  border-right: 3px solid #b48a55;
+}
+html[lang="ar"] :is(.checkout-notice, .availability-message) {
+  border-left: 0;
+  border-right: 2px solid var(--red);
+}
+html[lang="ar"] .auth-inner h1 {
+  font-size: clamp(29px, 3vw, 43px);
+  line-height: 1.65;
+}
+html[lang="ar"] .account-surface :is(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.7;
+}
+html[lang="ar"] .account-surface h1 {
+  font-size: clamp(28px, 3.5vw, 42px);
+}
+html[lang="ar"] .auth-image > div {
+  text-align: start;
+}
+html[lang="ar"] .auth-image p {
+  font-family: var(--font-arabic), sans-serif;
+  font-size: clamp(36px, 5vw, 70px);
+  line-height: 1.7;
+}
+html[lang="ar"] .order-timeline {
+  padding-left: 0;
+  padding-right: 10px;
+}
+html[lang="ar"] .order-timeline li {
+  border-left: 0;
+  border-right: 1px solid #d8ddd5;
+  padding: 0 25px 28px 0;
+}
+html[lang="ar"] .order-timeline li::before {
+  left: auto;
+  right: -5px;
+}
+html[lang="ar"] .newsletter form button {
+  right: auto;
+  left: 0;
+}
+html[lang="ar"] .newsletter form input {
+  padding: 14px 0 14px 45px;
+}
+html[lang="ar"] .search-results > a > svg {
+  right: auto;
+  left: 0;
+}
+html[lang="ar"] .search-results > a > div {
+  padding-right: 0;
+  padding-left: 20px;
+}
+html[lang="ar"] :is(.admin-root, .adm-dialog, .adm-forbidden),
+html[lang="ar"] :is(.admin-root, .adm-dialog) :is(h1, h2, h3) {
+  font-family: var(--font-arabic), sans-serif;
+  text-align: start;
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+html[lang="ar"] .adm-sidebar {
+  inset: 0 0 0 auto;
+}
+html[lang="ar"] .adm-workspace {
+  margin-left: 0;
+  margin-right: 232px;
+}
+html[lang="ar"] .adm-table :is(th, td) {
+  text-align: start;
+}
+html[lang="ar"] .adm-search > svg {
+  left: auto;
+  right: 11px;
+}
+html[lang="ar"] .adm-search input {
+  padding-left: 12px;
+  padding-right: 36px;
+}
+html[lang="ar"] .adm-brand,
+html[lang="ar"] .adm-brand span {
+  font-family: var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+@media (max-width: 1300px) and (min-width: 1051px) {
+  .header-inner {
+    gap: 16px;
+  }
+  .main-nav {
+    gap: 16px;
+  }
+  html[lang="ar"] .main-nav {
+    gap: 12px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 1050px) {
+  .desktop-language-trigger {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  html[lang="ar"] .adm-workspace {
+    margin-right: 0;
+  }
+}
+@media (max-width: 700px) {
+  .language-switch button {
+    min-height: 44px;
+  }
+  .auth-topbar {
+    flex-wrap: wrap;
+  }
+  .account-header nav {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+  html[lang="ar"] .announcement {
+    font-size: 8px;
+  }
+  html[lang="ar"] .header-inner .brand {
+    left: auto;
+    right: 44%;
+    transform: translateX(50%);
+  }
+  html[lang="ar"] .studio-hero .hero-image {
+    width: 100%;
+    mask-image: none;
+  }
+  html[lang="ar"] .studio-hero .hero-image img {
+    object-position: 72% top;
+  }
+  html[lang="ar"] .studio-hero .hero-title {
+    font-size: clamp(35px, 9.6vw, 58px);
+    line-height: 1.65;
+  }
+  html[lang="ar"] .studio-hero .hero-content > p {
+    margin-block: 16px 24px;
+  }
+  html[lang="ar"] .strike-feature h2 {
+    font-size: clamp(30px, 8vw, 40px);
+  }
+  html[lang="ar"] .product-info h3 {
+    font-size: 17px;
+  }
+  html[lang="ar"] .collection-grid .product-info h3 {
+    font-size: 15px;
+    min-height: 3.6em;
+  }
+  html[lang="ar"] .collection-grid .product-card-description {
+    font-size: 13px;
+  }
+  html[lang="ar"] .product-price {
+    font-size: 16px;
+  }
+  html[lang="ar"] .studio-editorial .campaign-card h2 {
+    font-size: 30px;
+  }
+  html[lang="ar"] .category-strip a {
+    font-size: 10px;
+  }
+}
+@media (max-width: 360px) {
+  html[lang="ar"] .header-inner .brand {
+    right: 39%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-switch button {
+    transition: none;
+  }
+}

@@ -67,6 +67,7 @@ try {
   );
   await context.clearCookies({ name: "tameez_access" });
   const page = await context.newPage();
+  await context.addCookies([{ name: "tameez-locale", value: "en", url: base }]);
   await page.goto(`${base}/admin`, { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { name: "Overview", exact: true }),

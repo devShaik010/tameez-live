@@ -16,6 +16,7 @@ const customer=await browser.newContext();
 const origin=new URL(base).origin;
 async function call(ctx,path,method='GET',data){const r=await ctx.request.fetch(`${base}/api${path}`,{method,headers:{origin},...(data?{data}:{})});const json=await r.json();if(!r.ok())throw Error(`${method} ${path}: ${r.status()} ${json.error}`);return json.data;}
 const page=await context.newPage();
+await context.addCookies([{name:"tameez-locale",value:"en",url:base}]);
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 let productId;
 try{

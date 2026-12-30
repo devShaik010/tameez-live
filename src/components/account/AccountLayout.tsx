@@ -1,28 +1,39 @@
+import { getI18n } from "@/i18n/server";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./account.css";
-export default function AccountLayout({ children }: { children: ReactNode }) {
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
+export default async function AccountLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const { t } = await getI18n();
   return (
     <div className="account-surface">
       <header className="account-header">
-        <Link href="/" aria-label="Tameez Live home">
-          <img src="/logo.svg" alt="Tameez" width={66} height={66} />
+        <LanguageSwitcher />
+        <Link href="/" aria-label={t("Tameez Live home")}>
+          <img src="/logo.svg" alt={t("Tameez")} width={66} height={66} />
         </Link>
-        <nav aria-label="Customer navigation">
-          <Link href="/collections/all">Shop</Link>
-          <Link href="/account">My account</Link>
-          <Link href="/track-order">Track order</Link>
-          <Link href="/checkout">Checkout</Link>
+        <nav aria-label={t("Customer navigation")}>
+          <Link href="/collections/all">{t("Shop")}</Link>
+          <Link href="/account">{t("My account")}</Link>
+          <Link href="/track-order">{t("Track order")}</Link>
+          <Link href="/checkout">{t("Checkout")}</Link>
         </nav>
       </header>
       <main className="account-main">{children}</main>
       <footer className="account-footer">
-        <span>© {new Date().getFullYear()} Tameez Live</span>
+        <span>
+          © {new Date().getFullYear()}
+          {t(" Tameez Live")}
+        </span>
         <div>
-          <Link href="/pages/privacy">Privacy</Link>
-          <Link href="/pages/shipping-returns">Delivery & returns</Link>
-          <Link href="/pages/contact">Help</Link>
+          <Link href="/pages/privacy">{t("Privacy")}</Link>
+          <Link href="/pages/shipping-returns">{t("Delivery & returns")}</Link>
+          <Link href="/pages/contact">{t("Help")}</Link>
         </div>
       </footer>
     </div>
