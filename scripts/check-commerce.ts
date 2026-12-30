@@ -40,40 +40,22 @@ async function main() {
     const admin = await makeUser("admin"),
       a = await makeUser(),
       b = await makeUser();
-    const p = await c.saveProduct(
-      c.productSchema.parse({
-        slug: `fixture-${suffix}`,
-        name: "Invariant gloves",
-        description: "Isolated transaction test fixture",
-        category: "Gloves",
-        sport: "Boxing",
-        pricePaise: 12345,
-        compareAtPaise: null,
-        image: "/intro/intro-01.png",
-        images: ["/intro/intro-01.png"],
-        features: ["Fixture"],
-        active: true,
-        featured: false,
-        variants: [
-          {
-            sku: `FIXTURE-${suffix}-A`,
-            size: "12 oz",
-            color: "Black",
-            colorHex: "#000000",
-            stock: 1,
-          },
-          {
-            sku: `FIXTURE-${suffix}-B`,
-            size: "16 oz",
-            color: "Black",
-            colorHex: "#000000",
-            stock: 3,
-          },
-        ],
-      }),
-      admin,
+    const product = await db.query(
+      `INSERT INTO products(slug,name,description,category,sport,price_paise,image,images,features)
+       VALUES($1,'Invariant gloves','Transaction fixture','Gloves','Boxing',12345,
+       '/images/catalog/intro-01.webp','["/images/catalog/intro-01.webp"]','["Fixture"]') RETURNING id`,
+      [`fixture-${suffix}`],
     );
+    const p = { id: product.rows[0].id as string, variants: [] as { id: string; size: string }[] };
     productIds.push(p.id);
+    for (const [size, stock] of [["12 oz", 1], ["16 oz", 3]] as const) {
+      const variant = await db.query(
+        `INSERT INTO variants(product_id,sku,size,color,color_hex,stock)
+         VALUES($1,$2,$3,'Black','#000000',$4) RETURNING id`,
+        [p.id, `FIXTURE-${suffix}-${size}`, size, stock],
+      );
+      p.variants.push({ id: variant.rows[0].id, size });
+    }
     await c.saveCart(
       { items: [{ id: p.id, size: "16 oz", color: "Black", quantity: 3 }] },
       a,
@@ -167,12 +149,12 @@ async function main() {
     assert.equal(outcomes.filter((o) => o.status === "rejected").length, 1);
     const result = outcomes.find(
       (o) => o.status === "fulfilled",
-    ) as PromiseFulfilledResult<typeof p>;
+    ) as PromiseFulfilledResult<Awaited<ReturnType<typeof c.createOrder>>>;
     const order = result.value;
     const owner = order.userId === a.id ? a : b;
     const outsider = owner.id === a.id ? b : a;
     const stock = await db.query("SELECT stock FROM variants WHERE id=$1", [
-      p.variants.find((v: { size: string }) => v.size === "12 oz").id,
+      p.variants.find((v) => v.size === "12 oz")!.id,
     ]);
     assert.equal(stock.rows[0].stock, 0);
     check("two concurrent orders compete for one unit without overselling");
@@ -191,54 +173,25 @@ async function main() {
       (e) => (e as { status: number }).status === 404,
     );
     await assert.rejects(
-      () => c.updateOrder(order.id, { status: "cancelled" }, outsider, true),
+      () => c.cancelOrder(order.id, outsider),
       (e) => (e as { status: number }).status === 404,
     );
     await assert.rejects(
-      () => c.updateOrder(order.id, { status: "cancelled" }, admin, true),
+      () => c.cancelOrder(order.id, admin),
       (e) => (e as { status: number }).status === 404,
     );
     check(
-      "customer order reads/cancellation enforce ownership, including admin customer endpoint",
+      "customer order reads/cancellation enforce ownership, including legacy administrator accounts",
     );
     await assert.rejects(
-      () => c.updateOrder(order.id, { status: "delivered" }, admin),
-      (e) => (e as { status: number }).status === 409,
+      () => c.getOrder(order.id, admin),
+      (e) => (e as { status: number }).status === 404,
     );
-    check("order state machine rejects skipped transitions");
+    assert.equal((await c.listOrders(new URL("http://local/api/orders"), admin)).total, 0);
+    check("legacy administrator accounts cannot read other customers' orders");
     await Promise.all([
-      c.recordPayment(
-        order.id,
-        { action: "mark_paid", note: "Manual fixture receipt" },
-        admin,
-      ),
-      c.recordPayment(
-        order.id,
-        { action: "mark_paid", note: "Duplicate manual fixture receipt" },
-        admin,
-      ),
-    ]);
-    let ledger = await db.query(
-      "SELECT type,count(*)::int count,sum(amount_paise)::bigint amount FROM ledger_entries WHERE order_id=$1 GROUP BY type",
-      [order.id],
-    );
-    assert.equal(ledger.rows.length, 1);
-    assert.equal(ledger.rows[0].count, 1);
-    assert.equal(Number(ledger.rows[0].amount), order.totalPaise);
-    check("concurrent mark-paid creates exactly one credit");
-    await assert.rejects(
-      () =>
-        c.recordPayment(
-          order.id,
-          { action: "refund", note: "Too early" },
-          admin,
-        ),
-      (e) => (e as { status: number }).status === 409,
-    );
-    check("refund blocked outside paid cancelled/delivered states");
-    await Promise.all([
-      c.updateOrder(order.id, { status: "cancelled" }, owner, true),
-      c.updateOrder(order.id, { status: "cancelled" }, owner, true),
+      c.cancelOrder(order.id, owner),
+      c.cancelOrder(order.id, owner),
     ]);
     const restored = await db.query("SELECT stock FROM variants WHERE id=$1", [
       order.items[0].variantId,
@@ -250,41 +203,13 @@ async function main() {
     );
     assert.equal(restores.rows[0].count, 1);
     check("concurrent cancellation restores stock exactly once");
-    await Promise.all([
-      c.recordPayment(
-        order.id,
-        { action: "refund", note: "Fixture refund" },
-        admin,
-      ),
-      c.recordPayment(
-        order.id,
-        { action: "refund", note: "Duplicate fixture refund" },
-        admin,
-      ),
-    ]);
-    ledger = await db.query(
-      "SELECT type,count(*)::int count,sum(amount_paise)::bigint amount FROM ledger_entries WHERE order_id=$1 GROUP BY type",
-      [order.id],
-    );
-    assert.equal(ledger.rows.length, 2);
-    assert(
-      ledger.rows.every(
-        (x) => x.count === 1 && Number(x.amount) === order.totalPaise,
-      ),
-    );
-    check(
-      "concurrent refunds create one full debit and preserve the original credit",
-    );
+    await db.query("UPDATE orders SET status='processing' WHERE id=$1", [order.id]);
     await assert.rejects(
-      () =>
-        c.recordPayment(
-          order.id,
-          { action: "mark_paid", note: "Invalid repayment" },
-          admin,
-        ),
+      () => c.cancelOrder(order.id, owner),
       (e) => (e as { status: number }).status === 409,
     );
-    check("refunded payment cannot be marked paid again");
+    assert.equal((await db.query("SELECT stock FROM variants WHERE id=$1", [order.items[0].variantId])).rows[0].stock, 1);
+    check("processing orders cannot be cancelled or restocked by customers");
     const key = `${suffix}-parallel-idempotency`;
     const duplicates = await Promise.all([
       c.createOrder(body(key, "16 oz"), a),
@@ -308,50 +233,25 @@ async function main() {
       (e) => (e as { status: number }).status === 409,
     );
     check("idempotency key reuse with a different payload is rejected");
-    await c.saveProduct(
-      c.productPatchSchema.parse({ pricePaise: 99999 }),
-      admin,
-      p.id,
-    );
+    await db.query("UPDATE products SET price_paise=99999 WHERE id=$1", [p.id]);
     const snapshot = await c.getOrder(duplicates[0].id, a);
     assert.equal(snapshot.items[0].unitPricePaise, 12345);
     assert.equal(snapshot.subtotalPaise, 12345);
     check("product price edits never rewrite historical snapshots");
-    await assert.rejects(
-      () =>
-        c.adjustStock(
-          {
-            variantId: duplicates[0].items[0].variantId,
-            delta: -3,
-            reason: "Invalid test decrement",
-            reference: "",
-          },
-          admin,
-        ),
-      (e) => (e as { status: number }).status === 409,
-    );
-    const intact = await db.query("SELECT stock FROM variants WHERE id=$1", [
-      duplicates[0].items[0].variantId,
-    ]);
-    assert.equal(intact.rows[0].stock, 2);
-    check("negative inventory adjustment rolls back");
     const filtered = await c.listProducts(
       new URL(`http://local/api/products?ids=${p.id}&pageSize=100`),
     );
     assert.equal(filtered.total, 1);
     assert.equal(filtered.items[0].id, p.id);
     check("cart hydration ID filter returns only requested products");
-    assert.deepEqual(c.productPatchSchema.parse({ name: "Only name" }), {
-      name: "Only name",
-    });
     assert.deepEqual(c.addressPatchSchema.parse({ city: "Pune" }), {
       city: "Pune",
     });
     check("partial updates do not inject defaults into unrelated fields");
-    const stats = await c.overview(admin);
-    assert.equal(stats.revenue.length, 30);
-    assert.equal(typeof stats.stats.orders, "number");
-    check("overview returns real numeric chart/stat data");
+    await db.query("UPDATE products SET is_active=false WHERE id=$1", [p.id]);
+    assert.equal((await c.listProducts(new URL(`http://local/api/products?ids=${p.id}`))).total, 0);
+    await assert.rejects(() => c.getProduct(`fixture-${suffix}`), (e) => (e as { status: number }).status === 404);
+    check("customer catalog excludes inactive products");
     console.log(`Commerce invariants: ${passed} groups passed.`);
   } finally {
     // Delete only isolated fixture records, preserving seed and user data.

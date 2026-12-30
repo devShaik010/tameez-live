@@ -59,7 +59,7 @@ export async function storefrontCatalog(): Promise<Product[]> {
   }));
 }
 
-// Only replace the original bundled catalogue media. Later admin uploads retain priority.
+// Only replace the original bundled catalogue media. Custom product images retain priority.
 function studioMedia(p: RecordProduct): Pick<Product, "image" | "images"> {
   const studio = previewProducts.find((entry) =>
     entry.slug === p.slug && entry.image.startsWith("/images/studio/") && entry.images.includes(p.image),

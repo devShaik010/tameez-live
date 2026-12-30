@@ -4,9 +4,7 @@ import { ApiError } from "./errors";
 export { ApiError } from "./errors";
 export {
   requireUser,
-  requireAdmin,
   rateLimit,
-  rateLimit as enforceRateLimit,
 } from "./auth";
 
 export function ok(data: unknown, status = 200) {

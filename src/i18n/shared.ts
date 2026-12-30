@@ -100,17 +100,6 @@ export function translate(
     return `ابحث في ${tr(match[1])}`;
   if ((match = source.match(/^(.+) training with Tameez equipment$/)))
     return `${tr(match[1])} من معدات تميّز`;
-  for (const ending of [
-    "will be hidden from the storefront. Existing orders and stock history are kept.",
-    "will become available on the storefront.",
-    "will lose access to the store account. Their order history is retained.",
-    "will regain access to the store account.",
-  ]) {
-    if (source.endsWith(` ${ending}`))
-      return `${tr(source.slice(0, -ending.length).trim())} ${tr(ending)}`;
-  }
-  if ((match = source.match(/^Cannot change (.+) order to (.+)$/)))
-    return `لا يمكن تغيير حالة الطلب من ${tr(match[1])} إلى ${tr(match[2])}`;
   if (source.includes(" · ")) return source.split(" · ").map(tr).join(" · ");
   return source;
 }
