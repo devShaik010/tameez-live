@@ -596,5 +596,6 @@
   "description": "الوصف",
   "sport": "الرياضة",
   "category": "الفئة",
-  "isDefault": "العنوان الافتراضي"
+  "isDefault": "العنوان الافتراضي",
+  "This feature will be available when the backend is connected.": "ستتوفر هذه الميزة عند ربط الخدمة الخلفية."
 }

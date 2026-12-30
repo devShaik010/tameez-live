@@ -4,7 +4,7 @@ import { localizedFormMessages } from "@/i18n/validation";
 import { useI18n } from "@/i18n/LocaleProvider";
 
 import { useState, type FormEvent } from "react";
-import { type Address, errorMessage } from "@/lib/client-api";
+import { type Address, errorMessage } from "@/lib/ui";
 export type AddressInput = Omit<Address, "id">;
 export default function AddressForm({
   initial,

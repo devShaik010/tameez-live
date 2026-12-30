@@ -1,5 +1,4 @@
-import { storefrontCatalog } from "@/server/storefront-catalog";
-export const dynamic = "force-dynamic";
+import { products } from "@/lib/catalog";
 import Storefront from "@/components/storefront/Storefront";
 import { notFound } from "next/navigation";
 export default async function Page({
@@ -23,7 +22,7 @@ export default async function Page({
     notFound();
   return (
     <Storefront
-      initialProducts={await storefrontCatalog()}
+      initialProducts={products}
       view="info"
       slug={slug}
     />

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Poppins, Barlow_Condensed, Noto_Sans_Arabic } from "next/font/google";
-import { getLocale } from "@/i18n/server";
+import { getLocale } from "@/i18n/render-locale";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
-import CommerceProvider from "@/components/account/CommerceSync";
-import { SessionProvider } from "@/components/account/SessionProvider";
+import { AccountProvider } from "@/components/account/AccountContext";
 import "./globals.css";
 import "./refinements.css";
 import "./studio.css";
@@ -55,9 +54,9 @@ export default async function RootLayout({
         className={`${body.variable} ${display.variable} ${arabic.variable}`}
       >
         <LocaleProvider locale={locale}>
-          <SessionProvider>
-            <CommerceProvider>{children}</CommerceProvider>
-          </SessionProvider>
+          <AccountProvider>
+            {children}
+          </AccountProvider>
         </LocaleProvider>
       </body>
     </html>

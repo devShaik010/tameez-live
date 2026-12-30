@@ -1,7 +1,8 @@
-import { getI18n } from "@/i18n/server";
+"use client";
+import { useI18n } from "@/i18n/LocaleProvider";
 import Link from "next/link";
-export default async function NotFound() {
-  const { t } = await getI18n();
+export default function NotFound() {
+  const { t } = useI18n();
   return (
     <main className="not-found">
       <p>{t("TAMEEZ LIVE")}</p>

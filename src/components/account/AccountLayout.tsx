@@ -1,15 +1,16 @@
-import { getI18n } from "@/i18n/server";
+"use client";
+import { useI18n } from "@/i18n/LocaleProvider";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./account.css";
 import LanguageSwitcher from "@/i18n/LanguageSwitcher";
-export default async function AccountLayout({
+export default function AccountLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const { t } = await getI18n();
+  const { t } = useI18n();
   return (
     <div className="account-surface">
       <header className="account-header">
