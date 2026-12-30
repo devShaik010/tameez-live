@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import * as auth from "../src/server/auth-handlers";
 import { handle } from "../src/server/http";
-import { rateLimit, requireAdmin, hashToken } from "../src/server/auth";
+import { rateLimit, hashToken } from "../src/server/auth";
 import { db, query } from "../src/server/db";
 
 if(process.env.NODE_ENV==='production')throw new Error('Authentication regression mutates fixture accounts; run only against an isolated development database');
@@ -32,8 +32,6 @@ async function main(){
   uid=created.json.data.id;assert.equal(created.json.data.role,'customer');assertions++;
   assert(created.response.headers.getSetCookie().every(cookie=>cookie.includes('HttpOnly')&&cookie.includes('SameSite=lax')));assertions++;
   assert.equal((await call(auth.me)).json.data.email,email);assertions++;
-  const adminOnly=async (r:Request)=>{await requireAdmin(r);return new Response();};
-  await call(adminOnly,undefined,403);
   await call(auth.signup,{name:'Test user',email,password:initialPassword},409);
   await call(auth.login,{email,password:'incorrect'},401);
   await call(auth.updateMe,{name:'Updated person'});

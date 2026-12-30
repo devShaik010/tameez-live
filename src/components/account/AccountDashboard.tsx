@@ -25,7 +25,6 @@ import {
   LogOut,
   ArrowUpRight,
   Plus,
-  ShieldCheck,
 } from "lucide-react";
 export default function AccountDashboard() {
   const { t, locale } = useI18n();
@@ -143,12 +142,6 @@ export default function AccountDashboard() {
           </p>
         </div>
         <div className="account-actions">
-          {user.role === "admin" && (
-            <Link className="account-button secondary" href="/admin">
-              <ShieldCheck size={17} />
-              {t(" Admin dashboard ")}
-            </Link>
-          )}
           <button
             className="account-button secondary"
             disabled={busy}

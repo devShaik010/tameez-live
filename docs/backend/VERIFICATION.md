@@ -1,23 +1,15 @@
-# Backend and Docker verification
+# Customer application verification
 
-## Confirmed
+The customer-only refactor was checked against the production Next.js build with a local PostgreSQL 17 database. Test fixtures were removed by each suite.
 
-- ESLint and TypeScript pass.
-- Production Next.js image builds successfully without the dynamic filesystem tracing warning.
-- Docker Compose application and PostgreSQL 17 services are healthy; migration service exits successfully.
-- Application runs as UID 1001, with private environment files and local operator credentials excluded from the build context.
-- Real PostgreSQL authentication regression: 39 assertions, covering role restrictions, origin checks, HttpOnly cookies, session revocation, refresh rotation/replay, password changes/reset and throttling.
-- Real PostgreSQL commerce regression: 24 groups, including competing last-unit orders, duplicate order keys, different-payload rejection, stock restoration, immutable historical prices, one-time credit/debit records, ownership, cart merge retries and expected-total verification.
-- Local-only SMTP regression: acceptance, deferred failure/retry, duplicate avoidance and delivered-body redaction. No external email was sent.
-- Customer browser checks passed against the Docker app: actual signup, guest-bag merge, address, quote, unpaid order, stock reservation, tracking, cancellation/restock, account history, fresh-device bag recovery and logout.
-- Admin browser checks passed against the Docker app: rendered Chart.js data, product CRUD/archive, variants, stock history, order lifecycle/manual accounting, green +₹ credits/red −₹ debits, customer deactivation, mobile menu focus and logout.
-- Platform checks passed against the Docker app: unauthorized/invalid media rejection, optimized WebP upload/serving, access-cookie renewal, 320px account/auth/checkout rendering.
-- Restarted the Docker app and confirmed identical uploaded image bytes and a valid database-backed session afterwards. Test-owned image and account were removed.
+- `npm run check`: ESLint, TypeScript, Arabic message coverage and production build pass. The generated route list contains no `/admin` or `/api/admin/*` routes.
+- `npm run check:backend`: 38 authentication assertions, 20 commerce assertion groups and local SMTP outbox checks pass. Commerce checks cover order ownership for legacy administrator accounts, concurrent checkout, idempotency, cancellation eligibility and one-time restocking.
+- Customer browser journey: signup, bag merge, saved address, quote, unpaid checkout, tracking, cancellation, order history, fresh-device bag recovery and logout pass without browser exceptions.
+- Platform browser checks: all seven former admin pages and all 15 former API methods return 404, both anonymously and with a legacy administrator session. Session renewal restores the customer account, which contains no admin navigation. Account, authentication and checkout pages fit a 320px viewport.
+- `npm run check:localization`: 87 Arabic/English customer page and layout checks pass without browser exceptions.
 
-## Test data
+Browser checks target the local production build on port 3001, independently of the existing Docker app. They write captures under `output/`. No production deployment or Docker image rebuild is implied by these checks.
 
-Browser and transaction suites create isolated fixtures and remove their own database records. Existing accounts and sample catalog stock were preserved. Shared local throttle counters used by repeated verification runs were cleared after testing; the production rate-limit implementation was not relaxed. Use an isolated test database/application for repeated CI runs rather than live customer data.
+Existing SQL migrations, historical orders, stock movements, audit and ledger records remain intact. Existing product media remain readable; this application no longer uploads or manages media.
 
-## Deployment boundaries
-
-Payments and Ekart are intentionally deferred. Manual accounting records do not execute transfers or refunds. SMTP credentials and scheduling, HTTPS/domain configuration, support contact details, final legal/commercial policies and tax/invoicing rules need store-owner configuration before public sales. The current sample catalog is not a statement of approved product specifications.
+Payment gateway and automatic courier booking remain unconnected. Catalog management, fulfilment, payment confirmation, refunds and reporting belong to the separate operations application. SMTP transport/scheduling and final store policies still require store configuration before public sales.

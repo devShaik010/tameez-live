@@ -71,9 +71,6 @@
 .account-header .language-control {
   order: 3;
 }
-.adm-sidebar .language-control {
-  justify-content: center;
-}
 html[lang="ar"] body {
   --font-body: var(--font-arabic);
   --font-display: var(--font-arabic);
@@ -352,36 +349,6 @@ html[lang="ar"] .search-results > a > div {
   padding-right: 0;
   padding-left: 20px;
 }
-html[lang="ar"] :is(.admin-root, .adm-dialog, .adm-forbidden),
-html[lang="ar"] :is(.admin-root, .adm-dialog) :is(h1, h2, h3) {
-  font-family: var(--font-arabic), sans-serif;
-  text-align: start;
-  letter-spacing: 0;
-  line-height: 1.8;
-}
-html[lang="ar"] .adm-sidebar {
-  inset: 0 0 0 auto;
-}
-html[lang="ar"] .adm-workspace {
-  margin-left: 0;
-  margin-right: 232px;
-}
-html[lang="ar"] .adm-table :is(th, td) {
-  text-align: start;
-}
-html[lang="ar"] .adm-search > svg {
-  left: auto;
-  right: 11px;
-}
-html[lang="ar"] .adm-search input {
-  padding-left: 12px;
-  padding-right: 36px;
-}
-html[lang="ar"] .adm-brand,
-html[lang="ar"] .adm-brand span {
-  font-family: var(--font-arabic), sans-serif;
-  letter-spacing: 0;
-}
 @media (max-width: 1300px) and (min-width: 1051px) {
   .header-inner {
     gap: 16px;
@@ -397,11 +364,6 @@ html[lang="ar"] .adm-brand span {
 @media (max-width: 1050px) {
   .desktop-language-trigger {
     display: none;
-  }
-}
-@media (max-width: 800px) {
-  html[lang="ar"] .adm-workspace {
-    margin-right: 0;
   }
 }
 @media (max-width: 700px) {

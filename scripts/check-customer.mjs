@@ -114,14 +114,14 @@ try {
   done("Authenticated order-number tracking opens the owned order timeline");
   expect(
     (await context.request.get(`${base}/api/admin/overview`)).status(),
-  ).toBe(403);
+  ).toBe(404);
   const cross = await context.request.post(`${base}/api/addresses`, {
     headers: { Origin: "https://other.example" },
     data: {},
   });
   expect(cross.status()).toBe(403);
   done(
-    "Customer cannot access admin APIs and cross-origin mutation is rejected",
+    "Admin APIs are absent and cross-origin mutation is rejected",
   );
   await page.getByRole("button", { name: "Request cancellation" }).click();
   await page.getByRole("button", { name: "Cancel order", exact: true }).click();
@@ -133,9 +133,9 @@ try {
       .rows[0].stock,
   ).toBe(3);
   done("Customer cancellation updates the timeline and restores stock");
-  fs.mkdirSync("docs/research/customer", { recursive: true });
+  fs.mkdirSync("output/customer", { recursive: true });
   await page.screenshot({
-    path: "docs/research/customer/order-desktop.png",
+    path: "output/customer/order-desktop.png",
     fullPage: true,
   });
   await page.goto(`${base}/account`, { waitUntil: "networkidle" });
@@ -147,7 +147,7 @@ try {
     "123 Test Training Street",
   );
   await page.screenshot({
-    path: "docs/research/customer/account-desktop.png",
+    path: "output/customer/account-desktop.png",
     fullPage: true,
   });
   done("Account order history and saved addresses display database records");
@@ -177,7 +177,7 @@ try {
     ),
   ).toBe(false);
   await mobile.screenshot({
-    path: "docs/research/customer/checkout-mobile.png",
+    path: "output/customer/checkout-mobile.png",
     fullPage: true,
   });
   await second.close();
@@ -191,7 +191,7 @@ try {
   expect(errors).toEqual([]);
   done("No customer browser runtime errors");
   fs.writeFileSync(
-    "docs/research/customer/verification.json",
+    "output/customer/verification.json",
     JSON.stringify(
       { origin: base, checks, errors, checkedAt: new Date().toISOString() },
       null,

@@ -167,12 +167,6 @@ export async function requireUser(request: Request): Promise<User> {
     );
   return rows[0];
 }
-export async function requireAdmin(request: Request) {
-  const user = await requireUser(request);
-  if (user.role !== "admin")
-    throw new ApiError(403, "Administrator access required", "FORBIDDEN");
-  return user;
-}
 export async function rotateSession(request: Request, response: NextResponse) {
   const token = cookieValue(request, REFRESH_COOKIE);
   if (!token || !/^[a-f0-9-]{36}\.[A-Za-z0-9_-]{43}$/.test(token))

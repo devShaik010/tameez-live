@@ -5,7 +5,7 @@ Next.js App Router route handlers, PostgreSQL via `pg`, parameterized SQL, integ
 ## Shared server modules (auth/infrastructure owner)
 
 `src/server/db.ts`: exports `db` (pg Pool), `query<T extends QueryResultRow>(text,values?)` and `transaction<T>((client:PoolClient)=>Promise<T>)`.
-`src/server/http.ts`: exports `ApiError(status,message,code?)`, `ok(data,status=200)`, `handle(fn)` route wrapper returning JSON errors, `readJson(request,schema)` Zod validation, `assertSameOrigin(request)` for mutations, `requireUser(request)` returning `{id,email,name,role:'customer'|'admin'}` from validated httpOnly JWT and live DB session, `requireAdmin(request)`. Re-export requireUser/Admin from auth as needed to avoid circulars. requireUser throws401,requireAdmin403. `auth.ts` owns session issuing/rotation/revocation. `query` pooled; transactions one client.
+`src/server/http.ts`: exports `ApiError(status,message,code?)`, `ok(data,status=200)`, `handle(fn)` route wrapper returning JSON errors, `readJson(request,schema)` Zod validation, `assertSameOrigin(request)` for mutations, `requireUser(request)` returning `{id,email,name,role:'customer'|'admin'}` from validated httpOnly JWT and live DB session. `auth.ts` owns session issuing/rotation/revocation. `query` pooled; transactions one client.
 
 ## Tables (auth owner creates migrations/seed)
 
@@ -26,7 +26,7 @@ All entity IDs text (UUID default unless existing catalog product IDs), timestam
 - password_reset_tokens: auth owner decides exact columns
 - rate_limits: auth owner decides exact columns; database backed
 
-Deletion soft-deactivate products/users. Foreign keys/indexes and constraints enforced in DB. Stock/order/ledger changes transactional + audit logging. NO historical rewrites of order snapshot prices. Payment paid/refund transitions idempotent under row locks. No public registration may set role.
+Deletion soft-deactivate products/users. Foreign keys/indexes and constraints enforced in DB. Stock/order/ledger changes transactional + audit logging. NO historical rewrites of order snapshot prices. No public registration may set role.
 
 ## Public/customer commerce endpoints (commerce owner)
 
@@ -34,28 +34,14 @@ GET /api/products?search=&category=&page=&pageSize= returns paginated products e
 GET/POST /api/addresses; PATCH/DELETE /api/addresses/[id]. Address fields camelcase postalCode,isDefault; others as table.
 GET/POST/DELETE /api/wishlist; POST/DELETE body `{productId}`.
 POST /api/newsletter `{email}` (origin/rate checked).
-GET /api/orders (owned paginated), GET /api/orders/[id] (own/admin), POST /api/orders body `{items:[{productId,size,color,quantity}],addressId?:string,shippingAddress?:{name,phone,line1,line2?,city,state,postalCode,country},note?:string,idempotencyKey:string}`. Lock active variants sorted, calculate prices from DB, decrement stock atomically, snapshot addresses/items; idempotent client retry.
+GET /api/orders (owned paginated), GET /api/orders/[id] (owned), POST /api/orders body `{items:[{productId,size,color,quantity}],addressId?:string,shippingAddress?:{name,phone,line1,line2?,city,state,postalCode,country},note?:string,idempotencyKey:string}`. Lock active variants sorted, calculate prices from DB, decrement stock atomically, snapshot addresses/items; idempotent client retry.
 POST /api/orders/[id]/cancel customer own pending/confirmed only, restock ONCE.
 GET /api/track?number= authenticated own order number only.
 Order DTO `{id,orderNumber,userId,status,paymentStatus,subtotalPaise,shippingPaise,totalPaise,shippingAddress,customerNote,trackingNumber,carrier,createdAt,updatedAt,items:[{id,productId,variantId,name,sku,size,color,image,quantity,unitPricePaise,totalPaise}],events:[{id,status,note,createdAt}]}`.
 
-## Admin endpoints (commerce owner)
+## Operations boundary
 
-GET /api/admin/overview returns `{stats:{revenuePaise,orders,customers,lowStock,pendingOrders,creditsPaise,debitsPaise},revenue:[{date,creditPaise,debitPaise}],recentOrders:Order[],lowStockVariants:Variant[],topProducts:[{name,quantity,revenuePaise}]}`.
-GET/POST /api/admin/products; PATCH /api/admin/products/[id] body product camelcase DTO (pricePaise etc) + variants optional; never silently remove stock/history. Listing includes inactive and variants. POST variant fields sku,size,color,colorHex,stock,lowStockThreshold. PATCH variants update/reconcile guarded.
-GET /api/admin/inventory paginated variants with productName/productImage + movement history optional. POST /api/admin/inventory `{variantId,delta,reason,reference?}` locks and prevents negative stock.
-GET /api/admin/orders paginated/filter search,status,paymentStatus; PATCH /api/admin/orders/[id] `{status?,trackingNumber?,carrier?,note?}` allowed forward state machine; cancellation restocks once.
-POST /api/admin/orders/[id]/payment `{action:'mark_paid'|'refund',note:string}` records manual confirmation or full refund, ledger credit/debit once; refund only paid cancelled/delivered; no actual payment execution.
-GET /api/admin/customers paginated search, PATCH /api/admin/customers/[id] `{isActive:boolean}`; cannot deactivate self or last active admin.
-GET/POST /api/admin/ledger paginated; POST `{type,amountPaise,category,note}` manual accounting entry.
-GET /api/admin/audit paginated.
+`/admin` and `/api/admin/*` are not served by this application. Catalog management, inventory adjustments, fulfilment, accounting, customer administration and reporting belong to a separate application. Existing schema tables and historical records remain intact.
 
 ## Auth endpoints (auth owner)
-POST /api/auth/signup `{name,email,password}`; login `{email,password}`; logout; refresh. GET /api/auth/me returns User or401. PATCH /api/auth/me `{name}`. POST /api/auth/change-password `{currentPassword,newPassword}` revokes other sessions. POST forgot-password `{email}` generic; POST reset-password `{token,password}`. Local mail outbox or dev reset URL must NEVER be returned by production API. Admin bootstrap CLI env, no public promotion endpoint. GET /api/health DB health response no secrets.
-
-## Ownership
-
-Auth/infrastructure: SQL migrations, seed, db/auth/http, auth routes, Docker files, env example, scripts/db*. No commerce/admin handlers, no UI.
-Commerce: all listed public/customer+admin commerce route handlers and service modules, server-side tests for transactions if possible. No auth/schema modifications without contract coordination.
-Admin UI: src/app/admin/** and src/components/admin/** + src/components/ui/**, Chart.js dashboard and shared admin CSS. Communicate data format gaps. Auth server gate via requireAdmin; client APIs enforce all authorization. No auth or customer UI.
-Lead: auth/customer/checkout/storefront integration, security integration tests, package scripts, documentation, final build/run.
+POST /api/auth/signup `{name,email,password}`; login `{email,password}`; logout; refresh. GET /api/auth/me returns User or401. PATCH /api/auth/me `{name}`. POST /api/auth/change-password `{currentPassword,newPassword}` revokes other sessions. POST forgot-password `{email}` generic; POST reset-password `{token,password}`. Local mail outbox or dev reset URL must NEVER be returned by production API. No bootstrap or role promotion endpoint. GET /api/health DB health response no secrets.
