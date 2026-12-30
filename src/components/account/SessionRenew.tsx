@@ -1,9 +1,12 @@
 "use client";
+import { useI18n } from "@/i18n/LocaleProvider";
+
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { refreshSession } from "@/lib/client-api";
 import { useSession } from "./SessionProvider";
 export default function SessionRenew() {
+  const { t } = useI18n();
   const router = useRouter(),
     params = useSearchParams(),
     { refresh } = useSession();
@@ -28,7 +31,7 @@ export default function SessionRenew() {
   }, [router, params, refresh]);
   return (
     <p className="account-loading" role="status">
-      Restoring your session…
+      {t("Restoring your session… ")}
     </p>
   );
 }

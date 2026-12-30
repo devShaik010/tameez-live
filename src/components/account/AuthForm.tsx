@@ -1,5 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
+import { localizedFormMessages } from "@/i18n/validation";
+/* eslint-disable @next/next/no-img-element */
+
+import { useI18n } from "@/i18n/LocaleProvider";
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
+
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,6 +13,7 @@ import { useSession } from "./SessionProvider";
 import { Eye, EyeOff, ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 type Mode = "login" | "signup" | "forgot" | "reset";
 export default function AuthForm({ mode }: { mode: Mode }) {
+  const { t, locale } = useI18n();
   const router = useRouter(),
     params = useSearchParams();
   const { refresh } = useSession();
@@ -80,34 +86,50 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="account-surface auth-layout">
       <section className="auth-content">
-        <Link href="/" className="auth-back">
-          <ArrowLeft size={16} /> Back to the store
-        </Link>
-        <div className="auth-inner">
-          <Link href="/" className="auth-brand" aria-label="Tameez Live home">
-            <img src="/logo.svg" alt="Tameez" width={100} height={100} />
+        <div className="auth-topbar">
+          <Link href="/" className="auth-back">
+            <ArrowLeft size={16} />
+            {t(" Back to the store ")}
           </Link>
-          <span className="account-kicker">TAMEEZ LIVE / YOUR ACCOUNT</span>
-          <h1>{titles[mode]}</h1>
+          <LanguageSwitcher />
+        </div>
+        <div className="auth-inner">
+          <Link
+            href="/"
+            className="auth-brand"
+            aria-label={t("Tameez Live home")}
+          >
+            <img src="/logo.svg" alt={t("Tameez")} width={100} height={100} />
+          </Link>
+          <span className="account-kicker">
+            {t("TAMEEZ LIVE / YOUR ACCOUNT")}
+          </span>
+          <h1>{t(titles[mode])}</h1>
           <p className="account-muted">
-            {mode === "login"
-              ? "Sign in to manage your orders, addresses and saved gear."
-              : mode === "signup"
-                ? "Create an account to place orders and keep track of your gear."
-                : "We’ll help you get back into your account."}
+            {t(
+              mode === "login"
+                ? "Sign in to manage your orders, addresses and saved gear."
+                : mode === "signup"
+                  ? "Create an account to place orders and keep track of your gear."
+                  : "We’ll help you get back into your account.",
+            )}
           </p>
           {success ? (
             <div className="account-success" role="status">
-              <p>{success}</p>
+              <p>{t(success)}</p>
               <Link href="/login" className="account-button">
-                Back to sign in
+                {t("Back to sign in ")}
               </Link>
             </div>
           ) : (
-            <form onSubmit={submit} className="account-form">
+            <form
+              {...localizedFormMessages(locale, t)}
+              onSubmit={submit}
+              className="account-form"
+            >
               {mode === "signup" && (
                 <label>
-                  Full name
+                  {t("Full name ")}
                   <input
                     name="name"
                     autoComplete="name"
@@ -119,7 +141,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
               )}
               {mode !== "reset" && (
                 <label>
-                  Email address
+                  {t("Email address ")}
                   <input
                     name="email"
                     type="email"
@@ -132,11 +154,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
               )}
               {mode !== "forgot" && (
                 <label>
-                  Password
+                  {t("Password ")}
                   <div className="password-field">
                     <input
                       name="password"
-                      aria-label="Password"
+                      dir="ltr"
+                      aria-label={t("Password")}
                       type={visible ? "text" : "password"}
                       autoComplete={
                         mode === "login" ? "current-password" : "new-password"
@@ -147,7 +170,9 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                     />
                     <button
                       type="button"
-                      aria-label={visible ? "Hide password" : "Show password"}
+                      aria-label={t(
+                        visible ? "Hide password" : "Show password",
+                      )}
                       onClick={() => setVisible(!visible)}
                     >
                       {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -155,36 +180,40 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                   </div>
                   {mode !== "login" && (
                     <small>
-                      Use at least 12 characters. A unique passphrase works
-                      well.
+                      {t(
+                        "Use at least 12 characters. A unique passphrase works well. ",
+                      )}
                     </small>
                   )}
                 </label>
               )}
               {mode === "login" && (
                 <Link href="/forgot-password" className="account-text-link">
-                  Forgot your password?
+                  {t("Forgot your password? ")}
                 </Link>
               )}
               {error && (
                 <p className="account-error" role="alert">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <button className="account-button" disabled={busy} type="submit">
                 {busy ? (
                   <>
-                    <LoaderCircle size={17} className="spin" /> Please wait
+                    <LoaderCircle size={17} className="spin" />
+                    {t(" Please wait ")}
                   </>
                 ) : (
                   <>
-                    {mode === "login"
-                      ? "Sign in"
-                      : mode === "signup"
-                        ? "Create account"
-                        : mode === "forgot"
-                          ? "Request reset link"
-                          : "Change password"}
+                    {t(
+                      mode === "login"
+                        ? "Sign in"
+                        : mode === "signup"
+                          ? "Create account"
+                          : mode === "forgot"
+                            ? "Request reset link"
+                            : "Change password",
+                    )}
                     <ArrowRight size={17} />
                   </>
                 )}
@@ -194,34 +223,39 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p className="auth-switch">
             {mode === "login" ? (
               <>
-                New to Tameez?{" "}
+                {t("New to Tameez?")}
+                {t(" ")}
                 <Link
                   href={`/signup${params.get("next") ? `?next=${encodeURIComponent(safeNext(params.get("next")))}` : ""}`}
                 >
-                  Create an account
+                  {t("Create an account ")}
                 </Link>
               </>
             ) : mode === "signup" ? (
               <>
-                Already have an account? <Link href="/login">Sign in</Link>
+                {t("Already have an account? ")}
+                <Link href="/login">{t("Sign in")}</Link>
               </>
             ) : null}
           </p>
         </div>
-        <p className="auth-footer">Respect the craft. Bring the fight.</p>
+        <p className="auth-footer">
+          {t("Respect the craft. Bring the fight.")}
+        </p>
       </section>
       <aside className="auth-image">
         <img
           src="/images/studio/model-hero-portrait.webp"
-          alt="Tameez studio athlete wearing illustrated boxing gloves"
+          alt={t("Tameez studio athlete wearing illustrated boxing gloves")}
           width={1122}
           height={1402}
         />
         <div>
           <p>
-            MADE FOR
+            {t("MADE FOR ")}
             <br />
-            THE <span>FIGHT.</span>
+            {locale === "en" && t("THE ")}
+            <span>{t("FIGHT.")}</span>
           </p>
         </div>
       </aside>

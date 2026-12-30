@@ -12,6 +12,7 @@ const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
 });
 const page = await context.newPage();
+await context.addCookies([{ name: "tameez-locale", value: "en", url: base }]);
 const suffix = crypto.randomUUID().slice(0, 8),
   email = `journey-${suffix}@example.test`,
   password = crypto.randomBytes(18).toString("base64url");

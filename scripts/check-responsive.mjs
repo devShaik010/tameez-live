@@ -5,6 +5,7 @@ const output = 'output/ui-audit';
 await fs.mkdir(output, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage();
+await page.context().addCookies([{ name: 'tameez-locale', value: 'en', url: base }]);
 page.setDefaultTimeout(10000);
 const failures = [], checks = [];
 const pageErrors = [];

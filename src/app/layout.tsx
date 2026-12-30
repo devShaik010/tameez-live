@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { Poppins, Barlow_Condensed } from "next/font/google";
+import { Poppins, Barlow_Condensed, Noto_Sans_Arabic } from "next/font/google";
+import { getLocale } from "@/i18n/server";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
 import CommerceProvider from "@/components/account/CommerceSync";
 import { SessionProvider } from "@/components/account/SessionProvider";
 import "./globals.css";
 import "./refinements.css";
 import "./studio.css";
+import "./locale.css";
+const arabic = Noto_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  variable: "--font-arabic",
+  display: "swap",
+});
 const body = Poppins({
   subsets: ["latin"],
   variable: "--font-body",
@@ -15,25 +23,42 @@ const display = Barlow_Condensed({
   variable: "--font-display",
   weight: ["600", "700", "800", "900"],
 });
-export const metadata: Metadata = {
-  title: {
-    default: "TAMEEZ LIVE — Made for the fight",
-    template: "%s | TAMEEZ LIVE",
-  },
-  description:
-    "Discover Tameez boxing gloves, training essentials and fight equipment. Built for the work. Made for the fight.",
-};
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: {
+      default:
+        locale === "ar"
+          ? "تميّز لايف — استعد لجولتك"
+          : "TAMEEZ LIVE — Made for the fight",
+      template: locale === "ar" ? "%s | تميّز لايف" : "%s | TAMEEZ LIVE",
+    },
+    description:
+      locale === "ar"
+        ? "اكتشف قفازات الملاكمة ومستلزمات التدريب من تميّز. اختر معداتك واستعد لجولتك القادمة."
+        : "Discover Tameez boxing gloves, training essentials and fight equipment. Built for the work. Made for the fight.",
+  };
+}
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
   return (
-    <html lang="en" data-scroll-behavior="smooth">
-      <body className={`${body.variable} ${display.variable}`}>
-        <SessionProvider>
-          <CommerceProvider>{children}</CommerceProvider>
-        </SessionProvider>
+    <html
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      data-scroll-behavior="smooth"
+    >
+      <body
+        className={`${body.variable} ${display.variable} ${arabic.variable}`}
+      >
+        <LocaleProvider locale={locale}>
+          <SessionProvider>
+            <CommerceProvider>{children}</CommerceProvider>
+          </SessionProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

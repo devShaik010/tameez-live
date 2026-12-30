@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getI18n } from "@/i18n/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/server/http";
@@ -9,6 +10,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = await getI18n();
   let user;
   try {
     user = await requireAdmin(
@@ -22,9 +24,11 @@ export default async function AdminLayout({
     if (status === 403)
       return (
         <main className="adm-forbidden">
-          <h1>Admin access required</h1>
-          <p>Your account does not have access to store administration.</p>
-          <Link href="/">Return to the store</Link>
+          <h1>{t("Admin access required")}</h1>
+          <p>
+            {t("Your account does not have access to store administration.")}
+          </p>
+          <Link href="/">{t("Return to the store")}</Link>
         </main>
       );
     throw error;

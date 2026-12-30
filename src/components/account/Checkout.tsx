@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { useI18n } from "@/i18n/LocaleProvider";
+
 /* Hydrate browser/session and asynchronous API state after server rendering. */
 /* eslint-disable react-hooks/set-state-in-effect */
 import Link from "next/link";
@@ -37,6 +39,7 @@ type Quote = {
   totalPaise: number;
 };
 export default function Checkout() {
+  const { t } = useI18n();
   const router = useRouter();
   const { user, loading } = useSession();
   const shopping = useCommerce();
@@ -203,15 +206,15 @@ export default function Checkout() {
   if (loading || !shopping.ready || items === null)
     return (
       <p className="account-loading" role="status">
-        Loading checkout…
+        {t("Loading checkout… ")}
       </p>
     );
   if (shopping.error)
     return (
       <div className="account-error" role="alert">
-        {shopping.error}
+        {t(shopping.error)}
         <button onClick={() => window.location.reload()}>
-          Reload checkout
+          {t("Reload checkout ")}
         </button>
       </div>
     );
@@ -219,10 +222,10 @@ export default function Checkout() {
     return (
       <section className="account-empty">
         <PackageCheck size={40} />
-        <h1>Your bag is empty.</h1>
-        <p>Add your next pair before checking out.</p>
+        <h1>{t("Your bag is empty.")}</h1>
+        <p>{t("Add your next pair before checking out.")}</p>
         <Link href="/collections/all" className="account-button">
-          Shop all gear
+          {t("Shop all gear ")}
         </Link>
       </section>
     );
@@ -230,49 +233,56 @@ export default function Checkout() {
     return (
       <section className="checkout-signin account-card">
         <LockKeyhole size={32} />
-        <h1>Sign in to checkout.</h1>
-        <p>Your bag stays saved while you sign in or create an account.</p>
+        <h1>{t("Sign in to checkout.")}</h1>
+        <p>
+          {t("Your bag stays saved while you sign in or create an account.")}
+        </p>
         <div className="account-actions">
           <Link className="account-button" href="/login?next=/checkout">
-            Sign in
+            {t("Sign in ")}
           </Link>
           <Link
             className="account-button secondary"
             href="/signup?next=/checkout"
           >
-            Create account
+            {t("Create account ")}
           </Link>
         </div>
         <Link className="account-text-link" href="/collections/all">
-          Continue shopping
+          {t("Continue shopping ")}
         </Link>
       </section>
     );
   return (
     <>
       <Link href="/collections/all" className="account-back-link">
-        <ArrowLeft size={16} /> Continue shopping
+        <ArrowLeft size={16} />
+        {t(" Continue shopping ")}
       </Link>
       <div className="account-page-heading">
         <div>
-          <span className="account-kicker">YOUR NEXT ROUND</span>
-          <h1>Checkout.</h1>
+          <span className="account-kicker">{t("YOUR NEXT ROUND")}</span>
+          <h1>{t("Checkout.")}</h1>
           <p className="account-muted">
-            Confirm your address and review your order.
+            {t("Confirm your address and review your order. ")}
           </p>
         </div>
-        <span className="account-muted">Signed in as {user.email}</span>
+        <span className="account-muted">
+          {t("Signed in as ")}
+          <bdi dir="ltr">{user.email}</bdi>
+        </span>
       </div>
       <div className="account-notice">
-        <strong>Payment arranged separately.</strong> Online payment and courier
-        booking are not connected yet. Your order will be created with payment
-        pending.
+        <strong>{t("Payment arranged separately.")}</strong>
+        {t(
+          " Online payment and courier booking are not connected yet. Your order will be created with payment pending. ",
+        )}
       </div>
       {error && (
         <div className="account-error" role="alert">
-          {error}
+          {t(error)}
           <button className="account-text-link" onClick={makeQuote}>
-            Recheck prices & stock
+            {t("Recheck prices & stock ")}
           </button>
         </div>
       )}
@@ -281,14 +291,15 @@ export default function Checkout() {
           <div className="account-card">
             <div className="account-section-heading">
               <h2>
-                <MapPin size={20} /> Delivery address
+                <MapPin size={20} />
+                {t(" Delivery address ")}
               </h2>
               {addresses.length > 0 && !newAddress && (
                 <button
                   className="account-button secondary"
                   onClick={() => setNewAddress(true)}
                 >
-                  Add address
+                  {t("Add address ")}
                 </button>
               )}
             </div>
@@ -306,16 +317,16 @@ export default function Checkout() {
                       onChange={() => setAddressId(a.id)}
                     />
                     <span>
-                      <strong>{a.name}</strong>
+                      <strong>{t(a.name)}</strong>
                       <br />
-                      {a.line1}
-                      {a.line2 && `, ${a.line2}`}
+                      {t(a.line1)}
+                      {t(a.line2 && `, ${a.line2}`)}
                       <br />
-                      {a.city}, {a.state} {a.postalCode}
+                      {t(a.city)}, {t(a.state)} {t(a.postalCode)}
                       <br />
-                      {a.phone}
+                      {t(a.phone)}
                     </span>
-                    {a.isDefault && <small>Default</small>}
+                    {a.isDefault && <small>{t("Default")}</small>}
                   </label>
                 ))}
               </div>
@@ -334,22 +345,23 @@ export default function Checkout() {
           </div>
           <div className="account-card">
             <h2>
-              Order note <small className="account-muted">(optional)</small>
+              {t("Order note ")}
+              <small className="account-muted">{t("(optional)")}</small>
             </h2>
             <label className="account-form">
-              Delivery instructions
+              {t("Delivery instructions ")}
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={500}
-                placeholder="Anything the store should know?"
+                placeholder={t("Anything the store should know?")}
                 rows={3}
               />
             </label>
           </div>
         </section>
         <aside className="checkout-order-card account-card">
-          <h2>Your order</h2>
+          <h2>{t("Your order")}</h2>
           {items.map((item, index) => {
             const p = products.find((p) => p.id === item.id);
             return (
@@ -359,39 +371,46 @@ export default function Checkout() {
               >
                 <img
                   src={p?.image || "/logo.svg"}
-                  alt={p?.name || "Item"}
+                  alt={t(p?.name || "Item")}
                   width={64}
                   height={75}
                 />
                 <div>
-                  <strong>{p?.name || "Checking item…"}</strong>
+                  <strong>{t(p?.name || "Checking item…")}</strong>
                   <p>
-                    {item.size} · {item.color}
+                    {t(item.size)} · {t(item.color)}
                   </p>
-                  <small>Qty {item.quantity}</small>
+                  <small>
+                    {t("Qty ")}
+                    {item.quantity}
+                  </small>
                 </div>
-                <strong>{p ? money(p.pricePaise * item.quantity) : "—"}</strong>
+                <strong>
+                  {t(p ? money(p.pricePaise * item.quantity) : "—")}
+                </strong>
               </div>
             );
           })}
           <dl className="account-totals">
             <div>
-              <dt>Subtotal</dt>
-              <dd>{quote ? money(quote.subtotalPaise) : "—"}</dd>
+              <dt>{t("Subtotal")}</dt>
+              <dd>{t(quote ? money(quote.subtotalPaise) : "—")}</dd>
             </div>
             <div>
-              <dt>Delivery</dt>
+              <dt>{t("Delivery")}</dt>
               <dd>
-                {quote
-                  ? quote.shippingPaise === 0
-                    ? "Free"
-                    : money(quote.shippingPaise)
-                  : "Select address"}
+                {t(
+                  quote
+                    ? quote.shippingPaise === 0
+                      ? "Free"
+                      : money(quote.shippingPaise)
+                    : "Select address",
+                )}
               </dd>
             </div>
             <div className="total">
-              <dt>Total</dt>
-              <dd>{quote ? money(quote.totalPaise) : "—"}</dd>
+              <dt>{t("Total")}</dt>
+              <dd>{t(quote ? money(quote.totalPaise) : "—")}</dd>
             </div>
           </dl>
           <label className="check-label checkout-consent">
@@ -399,8 +418,11 @@ export default function Checkout() {
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-            />{" "}
-            I understand payment will be arranged separately by the store.
+            />
+            {t(" ")}
+            {t(
+              "I understand payment will be arranged separately by the store. ",
+            )}
           </label>
           <button
             className="account-button"
@@ -411,13 +433,15 @@ export default function Checkout() {
               "Creating your order…"
             ) : (
               <>
-                Place order <ArrowRight size={17} />
+                {t("Place order ")}
+                <ArrowRight size={17} />
               </>
             )}
           </button>
           <p className="account-muted checkout-footnote">
-            Prices and stock are checked by the server. No payment is taken
-            here.
+            {t(
+              "Prices and stock are checked by the server. No payment is taken here. ",
+            )}
           </p>
         </aside>
       </div>

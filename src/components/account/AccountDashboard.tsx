@@ -1,4 +1,8 @@
 "use client";
+import { localizedFormMessages } from "@/i18n/validation";
+
+import { useI18n } from "@/i18n/LocaleProvider";
+
 /* Hydrate browser/session and asynchronous API state after server rendering. */
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -24,6 +28,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 export default function AccountDashboard() {
+  const { t, locale } = useI18n();
   const { user, loading, refresh, logout } = useSession();
   const router = useRouter();
   const [tab, setTab] = useState("orders"),
@@ -121,23 +126,27 @@ export default function AccountDashboard() {
   if (loading || !user)
     return (
       <p className="account-loading" role="status">
-        Loading your account…
+        {t("Loading your account… ")}
       </p>
     );
   return (
     <>
       <div className="account-page-heading">
         <div>
-          <span className="account-kicker">YOUR ACCOUNT</span>
-          <h1>Good to see you, {user.name.split(" ")[0]}.</h1>
+          <span className="account-kicker">{t("YOUR ACCOUNT")}</span>
+          <h1>
+            {t("Good to see you, ")}
+            <bdi dir="auto">{user.name.split(" ")[0]}</bdi>.
+          </h1>
           <p className="account-muted">
-            Your orders, addresses and account details.
+            {t("Your orders, addresses and account details. ")}
           </p>
         </div>
         <div className="account-actions">
           {user.role === "admin" && (
             <Link className="account-button secondary" href="/admin">
-              <ShieldCheck size={17} /> Admin dashboard
+              <ShieldCheck size={17} />
+              {t(" Admin dashboard ")}
             </Link>
           )}
           <button
@@ -155,11 +164,12 @@ export default function AccountDashboard() {
               }
             }}
           >
-            <LogOut size={16} /> Sign out
+            <LogOut size={16} />
+            {t(" Sign out ")}
           </button>
         </div>
       </div>
-      <nav className="account-tabs" aria-label="Account sections">
+      <nav className="account-tabs" aria-label={t("Account sections")}>
         {[
           { key: "orders", label: "Orders", icon: Package },
           { key: "addresses", label: "Addresses", icon: MapPin },
@@ -176,24 +186,24 @@ export default function AccountDashboard() {
             }}
           >
             <item.icon size={17} />
-            {item.label}
+            {t(item.label)}
           </button>
         ))}
       </nav>
       {error && (
         <p className="account-error" role="alert">
-          {error} <button onClick={load}>Try again</button>
+          {t(error)} <button onClick={load}>{t("Try again")}</button>
         </p>
       )}
       {notice && (
         <p className="account-success" role="status">
-          {notice}
+          {t(notice)}
         </p>
       )}
       {tab === "orders" && (
         <>
           {!orders ? (
-            <p role="status">Loading orders…</p>
+            <p role="status">{t("Loading orders…")}</p>
           ) : orders.items.length ? (
             <>
               <div className="account-order-list">
@@ -204,16 +214,25 @@ export default function AccountDashboard() {
                     className="account-card order-summary-card"
                   >
                     <div>
-                      <strong>{order.orderNumber}</strong>
+                      <strong>
+                        <bdi dir="ltr">{order.orderNumber}</bdi>
+                      </strong>
                       <span className="account-muted">
-                        {new Date(order.createdAt).toLocaleDateString("en-IN")}
+                        {t(
+                          new Date(order.createdAt).toLocaleDateString(
+                            locale === "ar" ? "ar-IN" : "en-IN",
+                          ),
+                        )}
                       </span>
                     </div>
                     <span className={`order-status ${order.status}`}>
-                      {order.status}
+                      {t(order.status)}
                     </span>
-                    <span>{order.items?.length || "—"} items</span>
-                    <strong>{money(order.totalPaise)}</strong>
+                    <span>
+                      {order.items?.length || "—"}
+                      {t(" items")}
+                    </span>
+                    <strong>{t(money(order.totalPaise))}</strong>
                     <ArrowUpRight size={18} />
                   </Link>
                 ))}
@@ -224,10 +243,13 @@ export default function AccountDashboard() {
                   disabled={page === 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
-                  Previous
+                  {t("Previous ")}
                 </button>
                 <span>
-                  Page {page} of{" "}
+                  {t("Page ")}
+                  {page}
+                  {t(" of")}
+                  {t(" ")}
                   {Math.max(1, Math.ceil(orders.total / orders.pageSize))}
                 </span>
                 <button
@@ -235,17 +257,17 @@ export default function AccountDashboard() {
                   disabled={page * orders.pageSize >= orders.total}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t("Next ")}
                 </button>
               </div>
             </>
           ) : (
             <section className="account-empty">
               <Package size={36} />
-              <h2>Your first round is ahead.</h2>
-              <p>You haven’t placed an order yet.</p>
+              <h2>{t("Your first round is ahead.")}</h2>
+              <p>{t("You haven’t placed an order yet.")}</p>
               <Link className="account-button" href="/collections/all">
-                Explore the collection
+                {t("Explore the collection ")}
               </Link>
             </section>
           )}
@@ -267,21 +289,26 @@ export default function AccountDashboard() {
           ) : (
             <>
               <div className="account-section-heading">
-                <h2>Delivery addresses</h2>
+                <h2>{t("Delivery addresses")}</h2>
                 <button
                   className="account-button"
                   onClick={() => setEdit({ name: user.name })}
                 >
-                  <Plus size={16} /> Add address
+                  <Plus size={16} />
+                  {t(" Add address ")}
                 </button>
               </div>
               <div className="address-grid">
                 {addresses.map((address) => (
                   <article className="account-card" key={address.id}>
                     <div className="address-card-heading">
-                      <strong>{address.name}</strong>
+                      <strong>
+                        <bdi dir="auto">{address.name}</bdi>
+                      </strong>
                       {address.isDefault && (
-                        <span className="order-status delivered">Default</span>
+                        <span className="order-status delivered">
+                          {t("Default")}
+                        </span>
                       )}
                     </div>
                     <address>
@@ -293,41 +320,42 @@ export default function AccountDashboard() {
                           <br />
                         </>
                       )}
-                      {address.city}, {address.state}
+                      <bdi dir="auto">{address.city}</bdi>,{" "}
+                      <bdi dir="auto">{address.state}</bdi>
                       <br />
-                      {address.postalCode} · {address.country}
+                      {t(address.postalCode)} · {t(address.country)}
                       <br />
-                      {address.phone}
+                      <bdi dir="ltr">{address.phone}</bdi>
                     </address>
                     <div className="account-actions">
                       <button
                         className="account-button secondary"
                         onClick={() => setEdit(address)}
                       >
-                        Edit
+                        {t("Edit ")}
                       </button>
                       <button
                         className="account-button secondary"
                         onClick={() => setDeleting(address.id)}
                       >
-                        Remove
+                        {t("Remove ")}
                       </button>
                     </div>
                     {deleting === address.id && (
                       <div className="account-confirm" role="alert">
-                        <p>Remove this saved address?</p>
+                        <p>{t("Remove this saved address?")}</p>
                         <button
                           className="account-button danger"
                           disabled={busy}
                           onClick={() => remove(address.id)}
                         >
-                          Remove address
+                          {t("Remove address ")}
                         </button>
                         <button
                           className="account-button secondary"
                           onClick={() => setDeleting(null)}
                         >
-                          Keep address
+                          {t("Keep address ")}
                         </button>
                       </div>
                     )}
@@ -336,7 +364,7 @@ export default function AccountDashboard() {
               </div>
               {!addresses.length && (
                 <p className="account-muted">
-                  Add an address to make checkout quicker.
+                  {t("Add an address to make checkout quicker. ")}
                 </p>
               )}
             </>
@@ -346,10 +374,14 @@ export default function AccountDashboard() {
       {tab === "profile" && (
         <div className="account-detail-grid">
           <section className="account-card">
-            <h2>Your details</h2>
-            <form className="account-form" onSubmit={profile}>
+            <h2>{t("Your details")}</h2>
+            <form
+              {...localizedFormMessages(locale, t)}
+              className="account-form"
+              onSubmit={profile}
+            >
               <label>
-                Full name
+                {t("Full name ")}
                 <input
                   name="name"
                   defaultValue={user.name}
@@ -360,22 +392,26 @@ export default function AccountDashboard() {
                 />
               </label>
               <label>
-                Email address
+                {t("Email address ")}
                 <input value={user.email} type="email" readOnly />
               </label>
               <small className="account-muted">
-                Email changes are managed by support.
+                {t("Email changes are managed by support. ")}
               </small>
               <button className="account-button" disabled={busy}>
-                Save details
+                {t("Save details ")}
               </button>
             </form>
           </section>
           <section className="account-card">
-            <h2>Change password</h2>
-            <form className="account-form" onSubmit={password}>
+            <h2>{t("Change password")}</h2>
+            <form
+              {...localizedFormMessages(locale, t)}
+              className="account-form"
+              onSubmit={password}
+            >
               <label>
-                Current password
+                {t("Current password ")}
                 <input
                   name="currentPassword"
                   type="password"
@@ -385,7 +421,7 @@ export default function AccountDashboard() {
                 />
               </label>
               <label>
-                New password
+                {t("New password ")}
                 <input
                   name="newPassword"
                   type="password"
@@ -396,10 +432,12 @@ export default function AccountDashboard() {
                 />
               </label>
               <small className="account-muted">
-                At least 12 characters. Other sessions will be signed out.
+                {t(
+                  "At least 12 characters. Other sessions will be signed out. ",
+                )}
               </small>
               <button className="account-button" disabled={busy}>
-                Change password
+                {t("Change password ")}
               </button>
             </form>
           </section>

@@ -1,4 +1,8 @@
 "use client";
+import { localizedFormMessages } from "@/i18n/validation";
+
+import { useI18n } from "@/i18n/LocaleProvider";
+
 /* eslint-disable @next/next/no-img-element */
 import {
   useCallback,
@@ -166,9 +170,9 @@ const money = (n: number) =>
     currency: "INR",
     minimumFractionDigits: 2,
   }).format((n || 0) / 100);
-const when = (d?: string) =>
+const when = (d?: string, locale: "ar" | "en" = "en") =>
   d
-    ? new Date(d).toLocaleString("en-IN", {
+    ? new Date(d).toLocaleString(locale === "ar" ? "ar-IN" : "en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
       })
@@ -207,13 +211,14 @@ function useData<T>(path: string) {
   };
 }
 function ErrorBox({ message, retry }: { message: string; retry?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="adm-error" role="alert">
       <AlertCircle size={18} />
-      <span>{message}</span>
+      <span>{t(message)}</span>
       {retry && (
         <Button variant="secondary" onClick={retry}>
-          Try again
+          {t("Try again ")}
         </Button>
       )}
     </div>
@@ -228,10 +233,11 @@ function Field({
   children: React.ReactNode;
   hint?: string;
 }) {
+  const { t } = useI18n();
   const id = useId();
   return (
     <div className="adm-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{t(label)}</label>
       {isValidElement(children)
         ? cloneElement(
             children as ReactElement<{
@@ -241,7 +247,7 @@ function Field({
             { id, "aria-describedby": hint ? `${id}-hint` : undefined },
           )
         : children}
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
+      {hint && <small id={`${id}-hint`}>{t(hint)}</small>}
     </div>
   );
 }
@@ -256,14 +262,15 @@ function State({
   empty?: boolean;
   retry: () => void;
 }) {
+  const { t } = useI18n();
   return loading ? (
     <p className="adm-state" role="status">
-      Loading store data…
+      {t("Loading store data… ")}
     </p>
   ) : error ? (
     <ErrorBox message={error} retry={retry} />
   ) : empty ? (
-    <p className="adm-state">No records match this selection.</p>
+    <p className="adm-state">{t("No records match this selection.")}</p>
   ) : null;
 }
 const statusTone = (value: string) =>
@@ -275,9 +282,13 @@ const statusTone = (value: string) =>
         ? "amber"
         : "neutral";
 function Status({ value }: { value: string }) {
-  return <Badge tone={statusTone(value)}>{value.replaceAll("_", " ")}</Badge>;
+  const { t } = useI18n();
+  return (
+    <Badge tone={statusTone(value)}>{t(value.replaceAll("_", " "))}</Badge>
+  );
 }
 export default function AdminApp({ section }: { section: string }) {
+  const { t, locale } = useI18n();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -344,54 +355,57 @@ export default function AdminApp({ section }: { section: string }) {
     <>
       <div className="adm-page-heading">
         <div>
-          <p className="adm-kicker">STORE OPERATIONS</p>
-          <h1>{title}</h1>
+          <p className="adm-kicker">{t("STORE OPERATIONS")}</p>
+          <h1>{t(title)}</h1>
           <p>
-            {section === "products"
-              ? "Manage the catalog, variants and product availability."
-              : section === "inventory"
-                ? "Adjust stock with a reason. Every adjustment is recorded."
-                : section === "orders"
-                  ? "Review orders, fulfilment and manual payment confirmations."
-                  : section === "customers"
-                    ? "Find customer accounts and manage store access."
-                    : section === "finance"
-                      ? "Credits and debits recorded in your store ledger."
-                      : "A record of administrative changes."}
+            {t(
+              section === "products"
+                ? "Manage the catalog, variants and product availability."
+                : section === "inventory"
+                  ? "Adjust stock with a reason. Every adjustment is recorded."
+                  : section === "orders"
+                    ? "Review orders, fulfilment and manual payment confirmations."
+                    : section === "customers"
+                      ? "Find customer accounts and manage store access."
+                      : section === "finance"
+                        ? "Credits and debits recorded in your store ledger."
+                        : "A record of administrative changes.",
+            )}
           </p>
         </div>
         <div className="adm-actions">
           <Button
             variant="secondary"
             onClick={result.reload}
-            aria-label="Refresh data"
+            aria-label={t("Refresh data")}
           >
             <RefreshCw size={16} />
           </Button>
           {section === "products" && (
             <Button onClick={() => setEdit(null)}>
               <Plus size={16} />
-              Add product
+              {t("Add product ")}
             </Button>
           )}
           {section === "finance" && (
             <Button onClick={() => setEntry(true)}>
               <Plus size={16} />
-              Add entry
+              {t("Add entry ")}
             </Button>
           )}
         </div>
       </div>
       {notice && (
         <div className="adm-notice" role="status">
-          {notice}
+          {t(notice)}
           <Button variant="ghost" onClick={() => setNotice("")}>
-            Dismiss
+            {t("Dismiss ")}
           </Button>
         </div>
       )}
       <Card>
         <form
+          {...localizedFormMessages(locale, t)}
           className="adm-toolbar"
           onSubmit={(e) => {
             e.preventDefault();
@@ -404,47 +418,47 @@ export default function AdminApp({ section }: { section: string }) {
               <div className="adm-search">
                 <Search size={18} />
                 <Input
-                  aria-label={`Search ${title.toLowerCase()}`}
-                  placeholder={`Search ${title.toLowerCase()}`}
+                  aria-label={t(`Search ${title.toLowerCase()}`)}
+                  placeholder={t(`Search ${title.toLowerCase()}`)}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
               <Button variant="secondary" type="submit">
-                Search
+                {t("Search ")}
               </Button>
             </>
           )}
           {section === "finance" && (
             <Select
-              aria-label="Entry type filter"
+              aria-label={t("Entry type filter")}
               value={ledgerType}
               onChange={(e) => {
                 setLedgerType(e.target.value);
                 setPage(1);
               }}
             >
-              <option value="">All entry types</option>
-              <option value="credit">Credits</option>
-              <option value="debit">Debits</option>
+              <option value="">{t("All entry types")}</option>
+              <option value="credit">{t("Credits")}</option>
+              <option value="debit">{t("Debits")}</option>
             </Select>
           )}
           {section === "audit" && (
             <span className="adm-help">
-              Administrative changes, newest first.
+              {t("Administrative changes, newest first. ")}
             </span>
           )}
           {section === "orders" && (
             <>
               <Select
-                aria-label="Order status"
+                aria-label={t("Order status")}
                 value={status}
                 onChange={(e) => {
                   setStatus(e.target.value);
                   setPage(1);
                 }}
               >
-                <option value="">All order statuses</option>
+                <option value="">{t("All order statuses")}</option>
                 {[
                   "pending",
                   "confirmed",
@@ -453,20 +467,24 @@ export default function AdminApp({ section }: { section: string }) {
                   "delivered",
                   "cancelled",
                 ].map((s) => (
-                  <option key={s}>{s}</option>
+                  <option value={s} key={s}>
+                    {t(s)}
+                  </option>
                 ))}
               </Select>
               <Select
-                aria-label="Payment status"
+                aria-label={t("Payment status")}
                 value={payment}
                 onChange={(e) => {
                   setPayment(e.target.value);
                   setPage(1);
                 }}
               >
-                <option value="">All payments</option>
+                <option value="">{t("All payments")}</option>
                 {["unpaid", "paid", "refunded"].map((s) => (
-                  <option key={s}>{s}</option>
+                  <option value={s} key={s}>
+                    {t(s)}
+                  </option>
                 ))}
               </Select>
             </>
@@ -484,12 +502,12 @@ export default function AdminApp({ section }: { section: string }) {
               <Table>
                 <thead>
                   <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Variants / stock</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>{t("Product")}</th>
+                    <th>{t("Category")}</th>
+                    <th>{t("Price")}</th>
+                    <th>{t("Variants / stock")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -499,15 +517,15 @@ export default function AdminApp({ section }: { section: string }) {
                         <div className="adm-product-name">
                           <img src={p.image} alt="" />
                           <div>
-                            <strong>{p.name}</strong>
-                            <small>{p.slug}</small>
+                            <strong>{t(p.name)}</strong>
+                            <small>{t(p.slug)}</small>
                           </div>
                         </div>
                       </td>
-                      <td>{p.category}</td>
-                      <td>{money(p.pricePaise)}</td>
+                      <td>{t(p.category)}</td>
+                      <td>{t(money(p.pricePaise))}</td>
                       <td>
-                        {p.variants.length} /{" "}
+                        {p.variants.length} /{t(" ")}
                         {p.variants.reduce((n, v) => n + v.stock, 0)}
                       </td>
                       <td>
@@ -519,7 +537,7 @@ export default function AdminApp({ section }: { section: string }) {
                             variant="secondary"
                             onClick={() => setEdit(p)}
                           >
-                            Edit
+                            {t("Edit ")}
                           </Button>
                           <Button
                             variant={p.active ? "destructive" : "secondary"}
@@ -535,7 +553,7 @@ export default function AdminApp({ section }: { section: string }) {
                               });
                             }}
                           >
-                            {p.active ? "Archive" : "Restore"}
+                            {t(p.active ? "Archive" : "Restore")}
                           </Button>
                         </div>
                       </td>
@@ -548,23 +566,25 @@ export default function AdminApp({ section }: { section: string }) {
               <Table>
                 <thead>
                   <tr>
-                    <th>Product / SKU</th>
-                    <th>Variant</th>
-                    <th>On hand</th>
-                    <th>Low stock at</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>{t("Product / SKU")}</th>
+                    <th>{t("Variant")}</th>
+                    <th>{t("On hand")}</th>
+                    <th>{t("Low stock at")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(result.data.items as Variant[]).map((v) => (
                     <tr key={v.id}>
                       <td>
-                        <strong>{v.productName}</strong>
-                        <small>{v.sku}</small>
+                        <strong>{t(v.productName)}</strong>
+                        <small>
+                          <bdi dir="ltr">{v.sku}</bdi>
+                        </small>
                       </td>
                       <td>
-                        {v.size} / {v.color}
+                        {t(v.size)} / {t(v.color)}
                       </td>
                       <td>
                         <Badge
@@ -584,7 +604,7 @@ export default function AdminApp({ section }: { section: string }) {
                           variant="secondary"
                           onClick={() => setVariant(v)}
                         >
-                          Adjust / history
+                          {t("Adjust / history ")}
                         </Button>
                       </td>
                     </tr>
@@ -602,11 +622,11 @@ export default function AdminApp({ section }: { section: string }) {
               <Table>
                 <thead>
                   <tr>
-                    <th>Customer</th>
-                    <th>Role</th>
-                    <th>Joined</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>{t("Customer")}</th>
+                    <th>{t("Role")}</th>
+                    <th>{t("Joined")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -614,10 +634,12 @@ export default function AdminApp({ section }: { section: string }) {
                     <tr key={c.id}>
                       <td>
                         <strong>{c.name}</strong>
-                        <small>{c.email}</small>
+                        <small>
+                          <bdi dir="ltr">{c.email}</bdi>
+                        </small>
                       </td>
-                      <td>{c.role}</td>
-                      <td>{when(c.createdAt)}</td>
+                      <td>{t(c.role)}</td>
+                      <td>{t(when(c.createdAt, locale))}</td>
                       <td>
                         <Status value={c.isActive ? "active" : "inactive"} />
                       </td>
@@ -636,7 +658,7 @@ export default function AdminApp({ section }: { section: string }) {
                             });
                           }}
                         >
-                          {c.isActive ? "Deactivate" : "Reactivate"}
+                          {t(c.isActive ? "Deactivate" : "Reactivate")}
                         </Button>
                       </td>
                     </tr>
@@ -648,17 +670,17 @@ export default function AdminApp({ section }: { section: string }) {
               <Table>
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th>Amount</th>
-                    <th>Category</th>
-                    <th>Note / order</th>
+                    <th>{t("Date")}</th>
+                    <th>{t("Type")}</th>
+                    <th>{t("Amount")}</th>
+                    <th>{t("Category")}</th>
+                    <th>{t("Note / order")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(result.data.items as Ledger[]).map((l) => (
                     <tr key={l.id}>
-                      <td>{when(l.createdAt)}</td>
+                      <td>{t(when(l.createdAt, locale))}</td>
                       <td>
                         <Status value={l.type} />
                       </td>
@@ -669,13 +691,13 @@ export default function AdminApp({ section }: { section: string }) {
                             : "adm-money-debit"
                         }
                       >
-                        {l.type === "debit" ? "−" : "+"}
-                        {money(l.amountPaise)}
+                        {t(l.type === "debit" ? "−" : "+")}
+                        {t(money(l.amountPaise))}
                       </td>
-                      <td>{l.category}</td>
+                      <td>{t(l.category)}</td>
                       <td>
                         {l.note}
-                        <small>{l.orderId || "Manual entry"}</small>
+                        <small>{t(l.orderId || "Manual entry")}</small>
                       </td>
                     </tr>
                   ))}
@@ -686,27 +708,27 @@ export default function AdminApp({ section }: { section: string }) {
               <Table>
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Action</th>
-                    <th>Entity</th>
-                    <th>Actor</th>
-                    <th>Details</th>
+                    <th>{t("Date")}</th>
+                    <th>{t("Action")}</th>
+                    <th>{t("Entity")}</th>
+                    <th>{t("Actor")}</th>
+                    <th>{t("Details")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(result.data.items as Audit[]).map((a) => (
                     <tr key={a.id}>
-                      <td>{when(a.createdAt)}</td>
-                      <td>{a.action}</td>
+                      <td>{t(when(a.createdAt, locale))}</td>
+                      <td>{t(a.action)}</td>
                       <td>
-                        {a.entityType}
-                        <small>{a.entityId}</small>
+                        {t(a.entityType)}
+                        <small>{t(a.entityId)}</small>
                       </td>
-                      <td>{a.actorId || "System"}</td>
+                      <td>{t(a.actorId || "System")}</td>
                       <td>
                         <details>
-                          <summary>View details</summary>
-                          <pre>{JSON.stringify(a.metadata, null, 2)}</pre>
+                          <summary>{t("View details")}</summary>
+                          <pre>{t(JSON.stringify(a.metadata, null, 2))}</pre>
                         </details>
                       </td>
                     </tr>
@@ -719,7 +741,11 @@ export default function AdminApp({ section }: { section: string }) {
         {result.data && (
           <div className="adm-pagination">
             <span>
-              {result.data.total} records · Page {page} of{" "}
+              {result.data.total}
+              {t(" records · Page ")}
+              {page}
+              {t(" of")}
+              {t(" ")}
               {Math.max(1, Math.ceil(result.data.total / 20))}
             </span>
             <div className="adm-actions">
@@ -727,7 +753,7 @@ export default function AdminApp({ section }: { section: string }) {
                 variant="secondary"
                 disabled={page === 1 || result.loading}
                 onClick={() => setPage((n) => n - 1)}
-                aria-label="Previous page"
+                aria-label={t("Previous page")}
               >
                 <ChevronLeft size={16} />
               </Button>
@@ -735,7 +761,7 @@ export default function AdminApp({ section }: { section: string }) {
                 variant="secondary"
                 disabled={page * 20 >= result.data.total || result.loading}
                 onClick={() => setPage((n) => n + 1)}
-                aria-label="Next page"
+                aria-label={t("Next page")}
               >
                 <ChevronRight size={16} />
               </Button>
@@ -748,8 +774,10 @@ export default function AdminApp({ section }: { section: string }) {
         onOpenChange={(v) => {
           if (!v) setEdit(undefined);
         }}
-        title={edit ? "Edit product" : "Add product"}
-        description="Prices are in rupees. Stock changes are recorded with inventory history."
+        title={t(edit ? "Edit product" : "Add product")}
+        description={t(
+          "Prices are in rupees. Stock changes are recorded with inventory history.",
+        )}
       >
         {edit !== undefined && <ProductEditor product={edit} saved={saved} />}
       </Dialog>
@@ -758,8 +786,10 @@ export default function AdminApp({ section }: { section: string }) {
         onOpenChange={(v) => {
           if (!v) setVariant(null);
         }}
-        title="Adjust inventory"
-        description="Stock changes are recorded against your admin account."
+        title={t("Adjust inventory")}
+        description={t(
+          "Stock changes are recorded against your admin account.",
+        )}
       >
         {variant && <InventoryEditor variant={variant} saved={saved} />}
       </Dialog>
@@ -768,16 +798,20 @@ export default function AdminApp({ section }: { section: string }) {
         onOpenChange={(v) => {
           if (!v) setOrder(null);
         }}
-        title={order?.orderNumber || "Order details"}
-        description="Review snapshots, update fulfilment and record manual payment confirmations."
+        title={t(order?.orderNumber || "Order details")}
+        description={t(
+          "Review snapshots, update fulfilment and record manual payment confirmations.",
+        )}
       >
         {order && <OrderEditor id={order.id} changed={result.reload} />}
       </Dialog>
       <Dialog
         open={entry}
         onOpenChange={setEntry}
-        title="Add ledger entry"
-        description="This records an accounting entry. It does not move money."
+        title={t("Add ledger entry")}
+        description={t(
+          "This records an accounting entry. It does not move money.",
+        )}
       >
         {entry && <LedgerEditor saved={saved} />}
       </Dialog>
@@ -786,8 +820,8 @@ export default function AdminApp({ section }: { section: string }) {
         onOpenChange={(v) => {
           if (!v && !busy) setConfirm(null);
         }}
-        title={confirm?.title || "Confirm change"}
-        description={confirm?.description}
+        title={t(confirm?.title || "Confirm change")}
+        description={t(confirm?.description)}
       >
         {mutationError && <ErrorBox message={mutationError} />}
         <div className="adm-dialog-actions">
@@ -796,10 +830,10 @@ export default function AdminApp({ section }: { section: string }) {
             disabled={busy}
             onClick={() => setConfirm(null)}
           >
-            Cancel
+            {t("Cancel ")}
           </Button>
           <Button variant="destructive" disabled={busy} onClick={confirmAction}>
-            {busy ? "Saving…" : "Confirm change"}
+            {t(busy ? "Saving…" : "Confirm change")}
           </Button>
         </div>
       </Dialog>
@@ -813,28 +847,31 @@ function OrderTable({
   orders: Order[];
   open?: (order: Order) => void;
 }) {
+  const { t, locale } = useI18n();
   return (
     <Table>
       <thead>
         <tr>
-          <th>Order</th>
-          <th>Customer</th>
-          <th>Placed</th>
-          <th>Total</th>
-          <th>Order status</th>
-          <th>Payment</th>
-          <th>Details</th>
+          <th>{t("Order")}</th>
+          <th>{t("Customer")}</th>
+          <th>{t("Placed")}</th>
+          <th>{t("Total")}</th>
+          <th>{t("Order status")}</th>
+          <th>{t("Payment")}</th>
+          <th>{t("Details")}</th>
         </tr>
       </thead>
       <tbody>
         {orders.map((o) => (
           <tr key={o.id}>
             <td>
-              <strong>{o.orderNumber}</strong>
+              <strong>
+                <bdi dir="ltr">{o.orderNumber}</bdi>
+              </strong>
             </td>
             <td>{o.shippingAddress?.name || "—"}</td>
-            <td>{when(o.createdAt)}</td>
-            <td>{money(o.totalPaise)}</td>
+            <td>{t(when(o.createdAt, locale))}</td>
+            <td>{t(money(o.totalPaise))}</td>
             <td>
               <Status value={o.status} />
             </td>
@@ -844,10 +881,10 @@ function OrderTable({
             <td>
               {open ? (
                 <Button variant="secondary" onClick={() => open(o)}>
-                  View order
+                  {t("View order ")}
                 </Button>
               ) : (
-                <Link href="/admin/orders">View orders</Link>
+                <Link href="/admin/orders">{t("View orders")}</Link>
               )}
             </td>
           </tr>
@@ -857,18 +894,19 @@ function OrderTable({
   );
 }
 function Dashboard() {
+  const { t, locale } = useI18n();
   const { data, loading, error, reload } = useData<Overview>("/admin/overview");
   return (
     <>
       <div className="adm-page-heading">
         <div>
-          <p className="adm-kicker">STORE OPERATIONS</p>
-          <h1>Overview</h1>
-          <p>Sales, orders and stock from your store database.</p>
+          <p className="adm-kicker">{t("STORE OPERATIONS")}</p>
+          <h1>{t("Overview")}</h1>
+          <p>{t("Sales, orders and stock from your store database.")}</p>
         </div>
         <Button variant="secondary" onClick={reload}>
           <RefreshCw size={16} />
-          Refresh
+          {t("Refresh ")}
         </Button>
       </div>
       <State loading={loading} error={error} retry={reload} />
@@ -893,31 +931,34 @@ function Dashboard() {
               },
             ].map((s) => (
               <Card key={s.label}>
-                <span>{s.label}</span>
+                <span>{t(s.label)}</span>
                 <strong className={s.tone}>{s.value}</strong>
               </Card>
             ))}
           </div>
           <Card>
             <div className="adm-card-heading">
-              <h2>Recorded cash flow</h2>
-              <span>Credits and debits · INR</span>
+              <h2>{t("Recorded cash flow")}</h2>
+              <span>{t("Credits and debits · INR")}</span>
             </div>
             {data.revenue.length ? (
               <div className="adm-chart">
                 <Line
-                  aria-label="Recorded daily credits and debits in INR"
+                  aria-label={t("Recorded daily credits and debits in INR")}
                   role="img"
                   data={{
                     labels: data.revenue.map((r) =>
-                      new Date(r.date).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                      }),
+                      new Date(r.date).toLocaleDateString(
+                        locale === "ar" ? "ar-IN" : "en-IN",
+                        {
+                          day: "numeric",
+                          month: "short",
+                        },
+                      ),
                     ),
                     datasets: [
                       {
-                        label: "Credits ₹",
+                        label: t("Credits ₹"),
                         data: data.revenue.map((r) => r.creditPaise / 100),
                         borderColor: "#15803d",
                         backgroundColor: "#15803d15",
@@ -925,7 +966,7 @@ function Dashboard() {
                         tension: 0.2,
                       },
                       {
-                        label: "Debits ₹",
+                        label: t("Debits ₹"),
                         data: data.revenue.map((r) => r.debitPaise / 100),
                         borderColor: "#dc2626",
                         backgroundColor: "#dc262610",
@@ -938,11 +979,32 @@ function Dashboard() {
                     responsive: true,
                     animation: false,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: "bottom" } },
+                    locale: locale === "ar" ? "ar-IN" : "en-IN",
+                    plugins: {
+                      legend: {
+                        position: "bottom",
+                        rtl: locale === "ar",
+                        labels:
+                          locale === "ar"
+                            ? { font: { family: "Noto Sans Arabic" } }
+                            : {},
+                      },
+                    },
                     scales: {
+                      x: {
+                        ticks:
+                          locale === "ar"
+                            ? { font: { family: "Noto Sans Arabic" } }
+                            : {},
+                      },
                       y: {
                         beginAtZero: true,
-                        ticks: { callback: (value) => `₹${value}` },
+                        ticks: {
+                          callback: (value) => t(`₹${value}`),
+                          ...(locale === "ar"
+                            ? { font: { family: "Noto Sans Arabic" } }
+                            : {}),
+                        },
                       },
                     },
                   }}
@@ -950,32 +1012,33 @@ function Dashboard() {
               </div>
             ) : (
               <p className="adm-state">
-                No cash flow entries yet. Recorded payments and manual entries
-                will appear here.
+                {t(
+                  "No cash flow entries yet. Recorded payments and manual entries will appear here. ",
+                )}
               </p>
             )}
           </Card>
           <div className="adm-dashboard-grid">
             <Card>
               <div className="adm-card-heading">
-                <h2>Low stock</h2>
-                <Link href="/admin/inventory">Manage stock</Link>
+                <h2>{t("Low stock")}</h2>
+                <Link href="/admin/inventory">{t("Manage stock")}</Link>
               </div>
               {data.lowStockVariants.length ? (
                 <Table>
                   <thead>
                     <tr>
-                      <th>Product / variant</th>
-                      <th>Stock</th>
+                      <th>{t("Product / variant")}</th>
+                      <th>{t("Stock")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.lowStockVariants.map((v) => (
                       <tr key={v.id}>
                         <td>
-                          {v.productName || v.sku}
+                          {t(v.productName) || v.sku}
                           <small>
-                            {v.size} / {v.color}
+                            {t(v.size)} / {t(v.color)}
                           </small>
                         </td>
                         <td>
@@ -986,47 +1049,47 @@ function Dashboard() {
                   </tbody>
                 </Table>
               ) : (
-                <p className="adm-state">No low-stock variants.</p>
+                <p className="adm-state">{t("No low-stock variants.")}</p>
               )}
             </Card>
             <Card>
               <div className="adm-card-heading">
-                <h2>Top products</h2>
-                <span>By paid product revenue</span>
+                <h2>{t("Top products")}</h2>
+                <span>{t("By paid product revenue")}</span>
               </div>
               {data.topProducts.length ? (
                 <Table>
                   <thead>
                     <tr>
-                      <th>Product</th>
-                      <th>Units</th>
-                      <th>Revenue</th>
+                      <th>{t("Product")}</th>
+                      <th>{t("Units")}</th>
+                      <th>{t("Revenue")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.topProducts.map((p, i) => (
                       <tr key={`${p.name}-${i}`}>
-                        <td>{p.name}</td>
+                        <td>{t(p.name)}</td>
                         <td>{p.quantity}</td>
-                        <td>{money(p.revenuePaise)}</td>
+                        <td>{t(money(p.revenuePaise))}</td>
                       </tr>
                     ))}
                   </tbody>
                 </Table>
               ) : (
-                <p className="adm-state">No product sales yet.</p>
+                <p className="adm-state">{t("No product sales yet.")}</p>
               )}
             </Card>
           </div>
           <Card>
             <div className="adm-card-heading">
-              <h2>Recent orders</h2>
-              <Link href="/admin/orders">Manage orders</Link>
+              <h2>{t("Recent orders")}</h2>
+              <Link href="/admin/orders">{t("Manage orders")}</Link>
             </div>
             {data.recentOrders.length ? (
               <OrderTable orders={data.recentOrders} />
             ) : (
-              <p className="adm-state">No orders yet.</p>
+              <p className="adm-state">{t("No orders yet.")}</p>
             )}
           </Card>
         </>
@@ -1050,6 +1113,7 @@ function ProductEditor({
   product: Product | null;
   saved: () => void;
 }) {
+  const { t, locale } = useI18n();
   const [name, setName] = useState(product?.name || "");
   const [slug, setSlug] = useState(product?.slug || "");
   const [category, setCategory] = useState(product?.category || "Gloves");
@@ -1151,10 +1215,14 @@ function ProductEditor({
     }
   }
   return (
-    <form onSubmit={submit} className="adm-form">
+    <form
+      {...localizedFormMessages(locale, t)}
+      onSubmit={submit}
+      className="adm-form"
+    >
       {error && <ErrorBox message={error} />}
       <div className="adm-form-grid">
-        <Field label="Product name">
+        <Field label={t("Product name")}>
           <Input
             required
             maxLength={200}
@@ -1162,7 +1230,10 @@ function ProductEditor({
             onChange={(e) => setName(e.target.value)}
           />
         </Field>
-        <Field label="URL slug" hint="Lowercase letters, numbers and hyphens.">
+        <Field
+          label={t("URL slug")}
+          hint="Lowercase letters, numbers and hyphens."
+        >
           <Input
             required
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -1170,21 +1241,21 @@ function ProductEditor({
             onChange={(e) => setSlug(e.target.value)}
           />
         </Field>
-        <Field label="Category">
+        <Field label={t("Category")}>
           <Input
             required
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           />
         </Field>
-        <Field label="Sport">
+        <Field label={t("Sport")}>
           <Input
             required
             value={sport}
             onChange={(e) => setSport(e.target.value)}
           />
         </Field>
-        <Field label="Price (₹)">
+        <Field label={t("Price (₹)")}>
           <Input
             type="number"
             min="0"
@@ -1196,7 +1267,7 @@ function ProductEditor({
           />
         </Field>
         <Field
-          label="Compare-at price (₹)"
+          label={t("Compare-at price (₹)")}
           hint="Leave blank when there is no comparison price."
         >
           <Input
@@ -1209,7 +1280,7 @@ function ProductEditor({
           />
         </Field>
       </div>
-      <Field label="Description">
+      <Field label={t("Description")}>
         <Textarea
           required
           rows={4}
@@ -1218,7 +1289,7 @@ function ProductEditor({
         />
       </Field>
       <Field
-        label="Primary image URL"
+        label={t("Primary image URL")}
         hint="Use a local path such as /intro/intro-01.png or an https URL."
       >
         <Input
@@ -1228,7 +1299,7 @@ function ProductEditor({
         />
       </Field>
       <Field
-        label="Upload image"
+        label={t("Upload image")}
         hint="JPEG, PNG, WebP or AVIF. Maximum 8 MB. Uploaded images are optimized automatically."
       >
         <Input
@@ -1265,14 +1336,14 @@ function ProductEditor({
         />
       </Field>
       <div className="adm-form-grid">
-        <Field label="Gallery image URLs" hint="One image URL per line.">
+        <Field label={t("Gallery image URLs")} hint="One image URL per line.">
           <Textarea
             rows={3}
             value={images}
             onChange={(e) => setImages(e.target.value)}
           />
         </Field>
-        <Field label="Product features" hint="One feature per line.">
+        <Field label={t("Product features")} hint="One feature per line.">
           <Textarea
             rows={3}
             value={features}
@@ -1287,7 +1358,7 @@ function ProductEditor({
             checked={active}
             onChange={(e) => setActive(e.target.checked)}
           />
-          Available in store
+          {t("Available in store ")}
         </label>
         <label>
           <input
@@ -1295,53 +1366,55 @@ function ProductEditor({
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
           />
-          Featured product
+          {t("Featured product ")}
         </label>
       </div>
       <div className="adm-card-heading">
-        <h3>Variants</h3>
+        <h3>{t("Variants")}</h3>
         <Button
           type="button"
           variant="secondary"
           onClick={() => setVariants((v) => [...v, blankVariant()])}
         >
           <Plus size={16} />
-          Add variant
+          {t("Add variant ")}
         </Button>
       </div>
       <p className="adm-help">
-        Existing variants are retained. Deactivate a variant to stop selling it.
-        Use Inventory for stock adjustments with a reason.
+        {t(
+          "Existing variants are retained. Deactivate a variant to stop selling it. Use Inventory for stock adjustments with a reason. ",
+        )}
       </p>
       {variants.map((v, i) => (
         <fieldset className="adm-variant-form" key={v.id || i}>
           <legend>
-            Variant {i + 1}
+            {t("Variant ")}
+            {i + 1}
             {v.id ? " · existing" : " · new"}
           </legend>
           <div className="adm-form-grid">
-            <Field label="SKU">
+            <Field label={t("SKU")}>
               <Input
                 required
                 value={v.sku}
                 onChange={(e) => updateVariant(i, "sku", e.target.value)}
               />
             </Field>
-            <Field label="Size">
+            <Field label={t("Size")}>
               <Input
                 required
                 value={v.size}
                 onChange={(e) => updateVariant(i, "size", e.target.value)}
               />
             </Field>
-            <Field label="Colour">
+            <Field label={t("Colour")}>
               <Input
                 required
                 value={v.color}
                 onChange={(e) => updateVariant(i, "color", e.target.value)}
               />
             </Field>
-            <Field label="Colour hex">
+            <Field label={t("Colour hex")}>
               <Input
                 required
                 pattern="#[0-9a-fA-F]{6}"
@@ -1350,9 +1423,9 @@ function ProductEditor({
               />
             </Field>
             <Field
-              label={
-                v.id ? "Current stock (adjust in Inventory)" : "Opening stock"
-              }
+              label={t(
+                v.id ? "Current stock (adjust in Inventory)" : "Opening stock",
+              )}
             >
               <Input
                 type="number"
@@ -1366,7 +1439,7 @@ function ProductEditor({
                 }
               />
             </Field>
-            <Field label="Low stock threshold">
+            <Field label={t("Low stock threshold")}>
               <Input
                 type="number"
                 min="0"
@@ -1385,7 +1458,7 @@ function ProductEditor({
               checked={v.active}
               onChange={(e) => updateVariant(i, "active", e.target.checked)}
             />
-            Variant active
+            {t("Variant active ")}
           </label>
           {!v.id && variants.length > 1 && (
             <Button
@@ -1393,14 +1466,14 @@ function ProductEditor({
               variant="secondary"
               onClick={() => setVariants((vs) => vs.filter((_, n) => n !== i))}
             >
-              Remove new variant
+              {t("Remove new variant ")}
             </Button>
           )}
         </fieldset>
       ))}
       <div className="adm-dialog-actions">
         <Button disabled={busy} type="submit">
-          {busy ? "Saving product…" : "Save product"}
+          {t(busy ? "Saving product…" : "Save product")}
         </Button>
       </div>
     </form>
@@ -1413,6 +1486,7 @@ function InventoryEditor({
   variant: Variant;
   saved: () => void;
 }) {
+  const { t, locale } = useI18n();
   const [delta, setDelta] = useState("");
   const [reason, setReason] = useState("");
   const [reference, setReference] = useState("");
@@ -1450,17 +1524,23 @@ function InventoryEditor({
   return (
     <>
       <p>
-        <strong>{variant.productName || variant.sku}</strong>
+        <strong>{t(variant.productName) || variant.sku}</strong>
         <br />
-        {variant.sku} · {variant.size} / {variant.color}
+        <bdi dir="ltr">{variant.sku}</bdi> · {t(variant.size)} /{" "}
+        {t(variant.color)}
       </p>
       <p>
-        Current stock: <strong>{variant.stock}</strong>
+        {t("Current stock: ")}
+        <strong>{variant.stock}</strong>
       </p>
-      <form className="adm-form" onSubmit={submit}>
+      <form
+        {...localizedFormMessages(locale, t)}
+        className="adm-form"
+        onSubmit={submit}
+      >
         {error && <ErrorBox message={error} />}
         <Field
-          label="Stock adjustment"
+          label={t("Stock adjustment")}
           hint="Positive adds units; negative removes units."
         >
           <Input
@@ -1475,68 +1555,70 @@ function InventoryEditor({
         </Field>
         {delta && (
           <p>
-            Stock after adjustment:{" "}
+            {t("Stock after adjustment:")}
+            {t(" ")}
             <strong>{variant.stock + Number(delta)}</strong>
           </p>
         )}
-        <Field label="Reason">
+        <Field label={t("Reason")}>
           <Textarea
             required
             minLength={3}
             maxLength={1000}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="e.g. Supplier delivery received"
+            placeholder={t("e.g. Supplier delivery received")}
           />
         </Field>
-        <Field label="Reference (optional)">
+        <Field label={t("Reference (optional)")}>
           <Input
             value={reference}
             onChange={(e) => setReference(e.target.value)}
           />
         </Field>
         <Button disabled={busy}>
-          {busy ? "Recording…" : "Record adjustment"}
+          {t(busy ? "Recording…" : "Record adjustment")}
         </Button>
       </form>
-      <h3 className="adm-subheading">Movement history</h3>
+      <h3 className="adm-subheading">{t("Movement history")}</h3>
       {variant.movements?.length ? (
         <Table>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Change</th>
-              <th>Reason</th>
-              <th>Reference</th>
+              <th>{t("Date")}</th>
+              <th>{t("Change")}</th>
+              <th>{t("Reason")}</th>
+              <th>{t("Reference")}</th>
             </tr>
           </thead>
           <tbody>
             {variant.movements.map((m) => (
               <tr key={m.id}>
-                <td>{when(m.createdAt)}</td>
+                <td>{t(when(m.createdAt, locale))}</td>
                 <td
                   className={
                     m.delta > 0 ? "adm-money-credit" : "adm-money-debit"
                   }
                 >
-                  {m.delta > 0 ? "+" : ""}
+                  {t(m.delta > 0 ? "+" : "")}
                   {m.delta}
                 </td>
                 <td>{m.reason}</td>
-                <td>{m.reference || "—"}</td>
+                <td>{t(m.reference || "—")}</td>
               </tr>
             ))}
           </tbody>
         </Table>
       ) : (
         <p className="adm-help">
-          No recorded movements available for this variant.
+          {t("No recorded movements available for this variant. ")}
         </p>
       )}
     </>
   );
 }
 function LedgerEditor({ saved }: { saved: () => void }) {
+  const { t, locale } = useI18n();
   const [type, setType] = useState("credit");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
@@ -1565,15 +1647,19 @@ function LedgerEditor({ saved }: { saved: () => void }) {
     }
   }
   return (
-    <form onSubmit={submit} className="adm-form">
+    <form
+      {...localizedFormMessages(locale, t)}
+      onSubmit={submit}
+      className="adm-form"
+    >
       {error && <ErrorBox message={error} />}
-      <Field label="Entry type">
+      <Field label={t("Entry type")}>
         <Select value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="credit">Credit — money received</option>
-          <option value="debit">Debit — money spent / returned</option>
+          <option value="credit">{t("Credit — money received")}</option>
+          <option value="debit">{t("Debit — money spent / returned")}</option>
         </Select>
       </Field>
-      <Field label="Amount (₹)">
+      <Field label={t("Amount (₹)")}>
         <Input
           required
           type="number"
@@ -1584,17 +1670,17 @@ function LedgerEditor({ saved }: { saved: () => void }) {
           onChange={(e) => setAmount(e.target.value)}
         />
       </Field>
-      <Field label="Category">
+      <Field label={t("Category")}>
         <Input
           required
           minLength={2}
           maxLength={100}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          placeholder="e.g. Packaging"
+          placeholder={t("e.g. Packaging")}
         />
       </Field>
-      <Field label="Accounting note">
+      <Field label={t("Accounting note")}>
         <Textarea
           required
           minLength={3}
@@ -1604,11 +1690,11 @@ function LedgerEditor({ saved }: { saved: () => void }) {
         />
       </Field>
       <p className={type === "credit" ? "adm-money-credit" : "adm-money-debit"}>
-        {type === "credit" ? "+" : "−"}
-        {money(Math.round(Number(amount) * 100))}
+        {t(type === "credit" ? "+" : "−")}
+        {t(money(Math.round(Number(amount) * 100)))}
       </p>
       <Button disabled={busy}>
-        {busy ? "Recording entry…" : "Record entry"}
+        {t(busy ? "Recording entry…" : "Record entry")}
       </Button>
     </form>
   );
@@ -1622,6 +1708,7 @@ const transitions: Record<string, string[]> = {
   cancelled: [],
 };
 function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
+  const { t, locale } = useI18n();
   const {
     data: order,
     loading,
@@ -1688,7 +1775,7 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
       {mutationError && <ErrorBox message={mutationError} />}
       {notice && (
         <p role="status" className="adm-notice">
-          {notice}
+          {t(notice)}
         </p>
       )}
       {order && !loading && !error && (
@@ -1696,63 +1783,68 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
           <div className="adm-order-summary">
             <Status value={order.status} />
             <Status value={order.paymentStatus} />
-            <strong>{money(order.totalPaise)}</strong>
-            <span>{when(order.createdAt)}</span>
+            <strong>{t(money(order.totalPaise))}</strong>
+            <span>{t(when(order.createdAt, locale))}</span>
           </div>
           <div className="adm-form-grid">
             <Card>
-              <h3>Ship to</h3>
+              <h3>{t("Ship to")}</h3>
               <p>
-                {order.shippingAddress.name}
+                <bdi dir="auto">{order.shippingAddress.name}</bdi>
                 <br />
-                {order.shippingAddress.phone}
+                <bdi dir="ltr">{order.shippingAddress.phone}</bdi>
                 <br />
                 {order.shippingAddress.line1}
                 <br />
                 {order.shippingAddress.line2}
                 {order.shippingAddress.line2 && <br />}
-                {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
-                {order.shippingAddress.postalCode}
+                <bdi dir="auto">{order.shippingAddress.city}</bdi>,{" "}
+                <bdi dir="auto">{order.shippingAddress.state}</bdi>
+                {t(" ")}
+                {t(order.shippingAddress.postalCode)}
                 <br />
-                {order.shippingAddress.country}
+                {t(order.shippingAddress.country)}
               </p>
             </Card>
             <Card>
-              <h3>Tracking</h3>
+              <h3>{t("Tracking")}</h3>
               <p>
-                {order.carrier || "No carrier recorded"}
+                {t(order.carrier || "No carrier recorded")}
                 <br />
-                {order.trackingNumber || "No tracking number"}
+                {order.trackingNumber || t("No tracking number")}
               </p>
-              <h3>Customer note</h3>
-              <p>{order.customerNote || "No note provided."}</p>
+              <h3>{t("Customer note")}</h3>
+              <p>{order.customerNote || t("No note provided.")}</p>
             </Card>
           </div>
           <Table>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Variant / SKU</th>
-                <th>Quantity</th>
-                <th>Total</th>
+                <th>{t("Item")}</th>
+                <th>{t("Variant / SKU")}</th>
+                <th>{t("Quantity")}</th>
+                <th>{t("Total")}</th>
               </tr>
             </thead>
             <tbody>
               {order.items.map((i) => (
                 <tr key={i.id}>
-                  <td>{i.name}</td>
+                  <td>{t(i.name)}</td>
                   <td>
-                    {i.size} / {i.color}
-                    <small>{i.sku}</small>
+                    {t(i.size)} / {t(i.color)}
+                    <small>
+                      <bdi dir="ltr">{i.sku}</bdi>
+                    </small>
                   </td>
                   <td>{i.quantity}</td>
-                  <td>{money(i.totalPaise)}</td>
+                  <td>{t(money(i.totalPaise))}</td>
                 </tr>
               ))}
             </tbody>
           </Table>
           {order.status !== "cancelled" && order.status !== "delivered" && (
             <form
+              {...localizedFormMessages(locale, t)}
               className="adm-form"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -1760,34 +1852,37 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
                 else void update();
               }}
             >
-              <h3>Update fulfilment</h3>
-              <Field label="Next status">
+              <h3>{t("Update fulfilment")}</h3>
+              <Field label={t("Next status")}>
                 <Select value={next} onChange={(e) => setNext(e.target.value)}>
-                  <option value="">Keep {order.status}</option>
+                  <option value="">
+                    {t("Keep ")}
+                    {t(order.status)}
+                  </option>
                   {(transitions[order.status] || []).map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {t(s)}
                     </option>
                   ))}
                 </Select>
               </Field>
               <div className="adm-form-grid">
-                <Field label="Carrier">
+                <Field label={t("Carrier")}>
                   <Input
                     value={carrier}
                     onChange={(e) => setCarrier(e.target.value)}
-                    placeholder={order.carrier || "Carrier name"}
+                    placeholder={t(order.carrier || "Carrier name")}
                   />
                 </Field>
-                <Field label="Tracking number">
+                <Field label={t("Tracking number")}>
                   <Input
                     value={tracking}
                     onChange={(e) => setTracking(e.target.value)}
-                    placeholder={order.trackingNumber || "Tracking number"}
+                    placeholder={t(order.trackingNumber || "Tracking number")}
                   />
                 </Field>
               </div>
-              <Field label="Update note">
+              <Field label={t("Update note")}>
                 <Textarea
                   required
                   minLength={3}
@@ -1798,8 +1893,9 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
               {cancel ? (
                 <div className="adm-confirm-inline">
                   <p>
-                    Cancel this order? Inventory will be restored once. Payment
-                    records are handled separately.
+                    {t(
+                      "Cancel this order? Inventory will be restored once. Payment records are handled separately. ",
+                    )}
                   </p>
                   <Button
                     type="button"
@@ -1807,29 +1903,29 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
                     disabled={busy}
                     onClick={update}
                   >
-                    Confirm cancellation
+                    {t("Confirm cancellation ")}
                   </Button>
                   <Button
                     type="button"
                     variant="secondary"
                     onClick={() => setCancel(false)}
                   >
-                    Keep order
+                    {t("Keep order ")}
                   </Button>
                 </div>
               ) : (
                 <Button disabled={busy}>
-                  {busy ? "Saving…" : "Save order update"}
+                  {t(busy ? "Saving…" : "Save order update")}
                 </Button>
               )}
             </form>
           )}
           <div className="adm-payment-actions">
-            <h3>Manual payment record</h3>
+            <h3>{t("Manual payment record")}</h3>
             <p>
-              Confirm funds received outside this store or record a refund
-              already made. These actions update accounting only; they do not
-              charge a card or send a refund.
+              {t(
+                "Confirm funds received outside this store or record a refund already made. These actions update accounting only; they do not charge a card or send a refund. ",
+              )}
             </p>
             {order.paymentStatus === "unpaid" &&
               order.status !== "cancelled" && (
@@ -1837,7 +1933,7 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
                   variant="secondary"
                   onClick={() => setPayment("mark_paid")}
                 >
-                  Record payment received
+                  {t("Record payment received ")}
                 </Button>
               )}
             {order.paymentStatus === "paid" &&
@@ -1846,28 +1942,38 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
                   variant="destructive"
                   onClick={() => setPayment("refund")}
                 >
-                  Record full refund
+                  {t("Record full refund ")}
                 </Button>
               )}
             {order.paymentStatus === "paid" &&
               !["cancelled", "delivered"].includes(order.status) && (
                 <p className="adm-help">
-                  Refund recording is available after cancellation or delivery.
+                  {t(
+                    "Refund recording is available after cancellation or delivery. ",
+                  )}
                 </p>
               )}
             {payment && (
-              <form onSubmit={recordPayment} className="adm-confirm-inline">
+              <form
+                {...localizedFormMessages(locale, t)}
+                onSubmit={recordPayment}
+                className="adm-confirm-inline"
+              >
                 <h3>
-                  {payment === "refund"
-                    ? "Confirm refund record"
-                    : "Confirm payment receipt"}
+                  {t(
+                    payment === "refund"
+                      ? "Confirm refund record"
+                      : "Confirm payment receipt",
+                  )}
                 </h3>
                 <p>
-                  {payment === "refund"
-                    ? "Confirm that the full refund was already issued externally."
-                    : "Confirm that the full order amount was received externally."}
+                  {t(
+                    payment === "refund"
+                      ? "Confirm that the full refund was already issued externally."
+                      : "Confirm that the full order amount was received externally.",
+                  )}
                 </p>
-                <Field label="Payment evidence / note">
+                <Field label={t("Payment evidence / note")}>
                   <Textarea
                     required
                     minLength={3}
@@ -1881,7 +1987,7 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
                     disabled={busy}
                     variant={payment === "refund" ? "destructive" : "default"}
                   >
-                    {busy ? "Recording…" : "Confirm accounting record"}
+                    {t(busy ? "Recording…" : "Confirm accounting record")}
                   </Button>
                   <Button
                     type="button"
@@ -1889,25 +1995,25 @@ function OrderEditor({ id, changed }: { id: string; changed: () => void }) {
                     disabled={busy}
                     onClick={() => setPayment(null)}
                   >
-                    Cancel
+                    {t("Cancel ")}
                   </Button>
                 </div>
               </form>
             )}
           </div>
-          <h3 className="adm-subheading">Order history</h3>
+          <h3 className="adm-subheading">{t("Order history")}</h3>
           {order.events.length ? (
             <ol className="adm-events">
               {order.events.map((e) => (
                 <li key={e.id}>
-                  <strong>{e.status}</strong>
-                  <span>{when(e.createdAt)}</span>
+                  <strong>{t(e.status)}</strong>
+                  <span>{t(when(e.createdAt, locale))}</span>
                   <p>{e.note || "—"}</p>
                 </li>
               ))}
             </ol>
           ) : (
-            <p>No events recorded.</p>
+            <p>{t("No events recorded.")}</p>
           )}
         </>
       )}
