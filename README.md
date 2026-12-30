@@ -1,61 +1,40 @@
-# Tameez Live
+# Tameez Live UI
 
-Next.js 16 / React 19 / TypeScript customer storefront and commerce backend, with PostgreSQL 17 and JWT sessions. Store operations will live in a separate application. This application has no admin pages, management APIs or admin bootstrap command.
-
-## Running on this computer
-
-- Store: http://localhost:3000
-- Sign in: http://localhost:3000/login
-
-Use **localhost**, matching `APP_URL`, for browser sessions and authenticated mutations. The local `.env` contains generated database and JWT secrets. No default password is embedded in the code.
-
-## Docker setup on a new machine
-
-1. Copy `.env.example` to `.env`. Set unique `POSTGRES_PASSWORD`, `JWT_SECRET` (at least 32 characters) and `DATABASE_URL`. Set a matching `APP_URL`. The sample is configured for local HTTP only; use HTTPS and secure cookies for public deployments.
-2. Run `docker compose up --build -d`.
-3. For the optional sample catalog: `docker compose run --rm -e ALLOW_SAMPLE_SEED=true migrate npm run db:seed`.
-
-The application image uses a standalone Next.js build and runs as a non-root user. PostgreSQL and product uploads have separate persistent Docker volumes. A migration service runs before the app starts; health checks verify PostgreSQL and application connectivity. `docker compose down` preserves data. Do not remove volumes unless deliberately discarding the database and media.
-
-## Local development
+Next.js / React / TypeScript customer website. This project contains the UI only. It runs from the bundled product catalog without a database, authentication service, API routes or mail service.
 
 ```sh
 npm install
-# Start PostgreSQL in Docker; .env must be configured first.
-docker compose up postgres -d
-npm run db:migrate
-npm run db:seed
 npm run dev
 ```
 
-Do not run a host development server and the Docker app on the same port. `APP_PORT` changes the container's published port; `APP_URL` must match the browser origin. Host scripts use the `.env` `DATABASE_URL` (default local database port 5433); containers use the internal PostgreSQL host automatically.
+Open http://localhost:3000. No environment variables or database setup are required.
 
-## Implemented
+## UI and integration boundary
 
-**Customers:** signup, sign in, rotating JWT sessions in HttpOnly cookies, logout/revocation, profile/password changes, password reset, saved addresses, account bag and wishlist across devices, server-validated checkout, order history, owner-only tracking, and eligible order cancellation.
+The existing storefront, product galleries, search, filters, bag, wishlist, account screens and login/signup/password forms are retained with their existing styles. Bag and wishlist interactions are saved in browser storage. Arabic/English switching and form validation remain frontend behavior.
 
-**Commerce:** database-backed product/variant listings, SKU and size/colour availability, integer-paise prices, authoritative checkout quotes, expected-total verification, atomic stock reservation, idempotent order creation, retry-safe guest-cart merge, immutable order snapshots, tracking events, and one-time cancellation restocking.
+Login, signup, password reset, profile/address saving, tracking, newsletter subscriptions and order creation are disconnected. Submitting a form does not send or store credentials, create an account/order or claim success. The UI displays a localized unavailable message. Account-dependent screens retain their existing signed-out presentation; their components remain available for future integration.
 
-**Mail:** password-reset and order notifications are queued transactionally. Optional SMTP worker sends configured messages with retries. Configure `SMTP_*` and schedule `npm run mail:deliver`; nothing is sent externally without a configured transport and a worker invocation. An operator-only `npm run db:outbox -- customer@email` command supports local reset testing. The public API never returns reset tokens.
+A separate FastAPI project will provide backend services. Its endpoints and authentication contract have not been supplied yet, so this project does not assume URLs, credentials or session behavior. `src/lib/ui.ts` holds display helpers and UI data types; `AccountContext` accepts account display data without implementing authentication.
 
-## Payment and delivery boundaries
+Next.js page rendering, metadata and the language preference reader support the UI. There are no application API handlers or server mutation actions.
 
-Payment gateway and Ekart integration are intentionally not connected. Checkout creates an **unpaid** order. Payment confirmation, refunds, catalog changes and fulfilment must be handled by the separate operations application. Existing product images remain readable from `/media`; uploading is not available here. Shipping prices are configured with `SHIPPING_PAISE` and `FREE_SHIPPING_THRESHOLD_PAISE`.
-
-Sample products, specifications and prices require brand approval. Store support contact details, commercial returns policy, legal privacy terms and tax/invoicing rules must be supplied before public sales. No external payment, courier or email account credentials have been fabricated.
-
-## Verification
+## Checks
 
 ```sh
-npm run check          # ESLint, TypeScript, translations and production build
-npm run check:backend  # actual PostgreSQL auth, commerce/concurrency, local SMTP tests
-npm run smoke          # customer journey, removed admin routes and session/mobile browser checks; app must be running
+npm run check                # lint, TypeScript, Arabic messages and production build
+npm run smoke                # UI interactions and absence of backend requests; site must be running
+npm run check:localization    # Arabic/English pages and forms; site must be running
+npm run check:responsive      # responsive layouts and dialogs; site must be running
 ```
 
-Browser tests use isolated fixtures and clean up their own data. They require Playwright Chromium: `npx playwright install chromium`. They use `http://localhost:3000` by default. Set `STOREFRONT_URL` for another matching origin, with `APP_URL` configured on the server too. They create isolated fixtures without bootstrap credentials; never run fixtures against live customer data.
+Browser checks require Playwright Chromium (`npx playwright install chromium`). Set `STOREFRONT_URL`, `LOCALE_TEST_URL` or `RESPONSIVE_TEST_URL` to the matching local site when using a different port. Captures are written under ignored `output/`.
 
-## Deployment settings
+## Build and run
 
-Use a reverse proxy with TLS, set `APP_URL=https://your-domain`, `COOKIE_SECURE=true` and `ALLOW_INSECURE_LOCAL_HTTP=false`. Trust forwarded client IPs only behind a proxy that replaces them (`TRUST_PROXY=true`); otherwise rate limits deliberately share a direct-connection bucket. Supply a restricted PostgreSQL application role/managed database connection for a public deployment, configure SMTP and a scheduled outbox worker, and back up both database and media volumes. Application logs/errors avoid returning internal database details.
+```sh
+npm run build
+npm run start
+```
 
-See [infrastructure](docs/backend/INFRASTRUCTURE.md), [commerce invariants](docs/backend/COMMERCE.md), and [API/schema contract](docs/backend/CONTRACT.md). Browser check artifacts are written under `output/`.
+The optional Dockerfile builds and serves the standalone Next.js frontend. It contains no database, migration or mail stages. The application uses the logo and optimized images under `public/`; retired research and prototype assets have been removed.

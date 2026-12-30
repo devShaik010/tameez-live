@@ -2,41 +2,17 @@
 "use client";
 import { useI18n } from "@/i18n/LocaleProvider";
 
-/* Hydrate browser/session and asynchronous API state after server rendering. */
-/* eslint-disable react-hooks/set-state-in-effect */
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { api, money, errorMessage, type Order } from "@/lib/client-api";
+import { BACKEND_UNAVAILABLE, money, type Order } from "@/lib/ui";
 import { ArrowLeft, PackageCheck, Truck, MapPin } from "lucide-react";
-export default function OrderView({ id }: { id: string }) {
+export default function OrderView({ order = null }: { order?: Order | null }) {
   const { t, locale } = useI18n();
-  const [order, setOrder] = useState<Order | null>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
+  const [error, setError] = useState(BACKEND_UNAVAILABLE),
+    [busy] = useState(false),
     [confirm, setConfirm] = useState(false);
-  const load = useCallback(async () => {
-    try {
-      setOrder(await api<Order>(`/api/orders/${encodeURIComponent(id)}`));
-      setError("");
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, [id]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  async function cancel() {
-    setBusy(true);
-    try {
-      await api(`/api/orders/${id}/cancel`, { method: "POST" });
-      setConfirm(false);
-      await load();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const load = () => setError(BACKEND_UNAVAILABLE);
+  const cancel = () => setError(BACKEND_UNAVAILABLE);
   return (
     <>
       <Link className="account-back-link" href="/account">

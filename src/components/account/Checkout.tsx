@@ -2,22 +2,16 @@
 "use client";
 import { useI18n } from "@/i18n/LocaleProvider";
 
-/* Hydrate browser/session and asynchronous API state after server rendering. */
-/* eslint-disable react-hooks/set-state-in-effect */
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { products as catalog } from "@/lib/catalog";
+import { useEffect, useState } from "react";
 import {
-  api,
-  errorMessage,
+  BACKEND_UNAVAILABLE,
   money,
   type Address,
-  type Order,
-  type PageData,
-} from "@/lib/client-api";
-import { useCommerce } from "./CommerceSync";
-import { useSession } from "./SessionProvider";
-import AddressForm, { type AddressInput } from "./AddressForm";
+} from "@/lib/ui";
+import { useAccount } from "./AccountContext";
+import AddressForm from "./AddressForm";
 import {
   ArrowLeft,
   ArrowRight,
@@ -40,23 +34,19 @@ type Quote = {
 };
 export default function Checkout() {
   const { t } = useI18n();
-  const router = useRouter();
-  const { user, loading } = useSession();
-  const shopping = useCommerce();
+  const { user, loading } = useAccount();
+  const shopping = { ready: true, error: "" };
   const [items, setItems] = useState<Item[] | null>(null),
-    [products, setProducts] = useState<Product[]>([]),
-    [addresses, setAddresses] = useState<Address[]>([]),
+    [products] = useState<Product[]>(catalog.map((p) => ({ ...p, pricePaise: p.price * 100, variants: p.variants || [] }))),
+    [addresses] = useState<Address[]>([]),
     [addressId, setAddressId] = useState(""),
     [newAddress, setNewAddress] = useState(false),
-    [quote, setQuote] = useState<Quote | null>(null),
+    [quote] = useState<Quote | null>(null),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
+    [busy] = useState(false),
     [note, setNote] = useState(""),
     [agreed, setAgreed] = useState(false);
-  const submitting = useRef(false);
-  const quoteSequence = useRef(0);
   useEffect(() => {
-    if (!shopping.ready) return;
     const update = () => {
       try {
         const raw: unknown = JSON.parse(
@@ -81,127 +71,19 @@ export default function Checkout() {
       }
     };
     update();
-    window.addEventListener("tameez-server-state", update);
+    window.addEventListener("tameez-cart-change", update);
     window.addEventListener("storage", update);
     return () => {
-      window.removeEventListener("tameez-server-state", update);
+      window.removeEventListener("tameez-cart-change", update);
       window.removeEventListener("storage", update);
     };
-  }, [shopping.ready]);
-  useEffect(() => {
-    if (!user) return;
-    let alive = true;
-    api<Address[]>("/api/addresses")
-      .then((a) => {
-        if (alive) {
-          setAddresses(a);
-          setAddressId(a.find((x) => x.isDefault)?.id || a[0]?.id || "");
-          setNewAddress(!a.length);
-        }
-      })
-      .catch((e) => setError(errorMessage(e)));
-    return () => {
-      alive = false;
-    };
-  }, [user]);
-  useEffect(() => {
-    if (!items?.length) return;
-    api<PageData<Product>>(
-      `/api/products?pageSize=100&ids=${encodeURIComponent([...new Set(items.map((x) => x.id))].join(","))}`,
-    )
-      .then((p) => setProducts(p.items))
-      .catch((e) => setError(errorMessage(e)));
-  }, [items]);
-  const makeQuote = useCallback(async () => {
-    if (!user || !addressId || !items?.length) {
-      setQuote(null);
-      return;
-    }
-    const sequence = ++quoteSequence.current;
-    setQuote(null);
-    setError("");
-    try {
-      const result = await api<Quote>("/api/orders/quote", {
-        method: "POST",
-        body: JSON.stringify({
-          items: items.map((x) => ({
-            productId: x.id,
-            size: x.size,
-            color: x.color,
-            quantity: x.quantity,
-          })),
-          addressId,
-        }),
-      });
-      if (sequence === quoteSequence.current) setQuote(result);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, [items, addressId, user]);
-  useEffect(() => {
-    void makeQuote();
-  }, [makeQuote]);
-  async function saveAddress(address: AddressInput) {
-    const result = await api<Address>("/api/addresses", {
-      method: "POST",
-      body: JSON.stringify(address),
-    });
-    setAddresses((a) => [...a, result]);
-    setAddressId(result.id);
-    setNewAddress(false);
+  }, []);
+  const makeQuote = () => setError(BACKEND_UNAVAILABLE);
+  async function saveAddress() {
+    throw new Error(BACKEND_UNAVAILABLE);
   }
-  async function placeOrder() {
-    if (submitting.current || !quote || !addressId || !agreed || !items?.length)
-      return;
-    submitting.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await shopping.flush();
-      const payload = {
-        items: items.map((x) => ({
-          productId: x.id,
-          size: x.size,
-          color: x.color,
-          quantity: x.quantity,
-        })),
-        addressId,
-        note,
-      };
-      const fingerprint = JSON.stringify(payload);
-      let key = crypto.randomUUID();
-      try {
-        const prior = JSON.parse(
-          sessionStorage.getItem("tameez-order-request") || "null",
-        );
-        if (prior?.fingerprint === fingerprint && typeof prior.key === "string")
-          key = prior.key;
-        sessionStorage.setItem(
-          "tameez-order-request",
-          JSON.stringify({ fingerprint, key }),
-        );
-      } catch {}
-      const order = await api<Order>("/api/orders", {
-        method: "POST",
-        body: JSON.stringify({
-          ...payload,
-          expectedTotalPaise: quote.totalPaise,
-          idempotencyKey: key,
-        }),
-      });
-      const remaining = await api<{ items: Item[] }>("/api/cart");
-      localStorage.setItem("tameez-cart", JSON.stringify(remaining.items));
-      sessionStorage.removeItem("tameez-order-request");
-      window.dispatchEvent(new Event("tameez-server-state"));
-      router.replace(`/account/orders/${order.id}`);
-      router.refresh();
-    } catch (e) {
-      setError(errorMessage(e));
-      setQuote(null);
-    } finally {
-      setBusy(false);
-      submitting.current = false;
-    }
+  function placeOrder() {
+    setError(BACKEND_UNAVAILABLE);
   }
   if (loading || !shopping.ready || items === null)
     return (

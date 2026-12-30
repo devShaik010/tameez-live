@@ -27,8 +27,6 @@ export type Product = {
   featured: boolean;
 };
 
-export const categories: Category[] = ["Gloves", "Accessories"];
-
 export const products: Product[] = [
   {
     id: "tmz-001",
@@ -288,6 +286,3 @@ export const formatPrice = (price: number) =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(price);
-
-export const getProduct = (slug: string) =>
-  products.find((product) => product.slug === slug);

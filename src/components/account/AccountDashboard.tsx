@@ -3,21 +3,18 @@ import { localizedFormMessages } from "@/i18n/validation";
 
 import { useI18n } from "@/i18n/LocaleProvider";
 
-/* Hydrate browser/session and asynchronous API state after server rendering. */
-/* eslint-disable react-hooks/set-state-in-effect */
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  api,
-  errorMessage,
+  BACKEND_UNAVAILABLE,
   money,
   type Address,
   type Order,
   type PageData,
-} from "@/lib/client-api";
-import { useSession } from "./SessionProvider";
-import AddressForm, { type AddressInput } from "./AddressForm";
+} from "@/lib/ui";
+import { useAccount } from "./AccountContext";
+import AddressForm from "./AddressForm";
 import {
   Package,
   MapPin,
@@ -28,99 +25,34 @@ import {
 } from "lucide-react";
 export default function AccountDashboard() {
   const { t, locale } = useI18n();
-  const { user, loading, refresh, logout } = useSession();
+  const { user, loading } = useAccount();
   const router = useRouter();
   const [tab, setTab] = useState("orders"),
-    [orders, setOrders] = useState<PageData<Order> | null>(null),
-    [addresses, setAddresses] = useState<Address[]>([]),
+    [orders] = useState<PageData<Order> | null>(null),
+    [addresses] = useState<Address[]>([]),
     [page, setPage] = useState(1),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
-    [busy, setBusy] = useState(false),
+    [busy] = useState(false),
     [edit, setEdit] = useState<Partial<Address> | null>(null),
     [deleting, setDeleting] = useState<string | null>(null);
-  const load = useCallback(async () => {
-    if (!user) return;
-    try {
-      const [o, a] = await Promise.all([
-        api<PageData<Order>>(`/api/orders?page=${page}`),
-        api<Address[]>("/api/addresses"),
-      ]);
-      setOrders(o);
-      setAddresses(a);
-      setError("");
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, [user, page]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const load = () => setError(BACKEND_UNAVAILABLE);
   useEffect(() => {
     if (!loading && !user) router.replace("/login?next=/account");
   }, [user, loading, router]);
-  async function save(address: AddressInput) {
-    await api(edit?.id ? `/api/addresses/${edit.id}` : "/api/addresses", {
-      method: edit?.id ? "PATCH" : "POST",
-      body: JSON.stringify(address),
-    });
-    setEdit(null);
-    setNotice("Address saved.");
-    await load();
+  async function save() {
+    throw new Error(BACKEND_UNAVAILABLE);
   }
-  async function remove(id: string) {
-    setBusy(true);
-    try {
-      await api(`/api/addresses/${id}`, { method: "DELETE" });
-      setDeleting(null);
-      await load();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
+  function remove() {
+    setError(BACKEND_UNAVAILABLE);
   }
-  async function profile(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api("/api/auth/me", {
-        method: "PATCH",
-        body: JSON.stringify({
-          name: new FormData(e.currentTarget).get("name"),
-        }),
-      });
-      await refresh();
-      setNotice("Profile updated.");
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
+  function profile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(BACKEND_UNAVAILABLE);
   }
-  async function password(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    const form = e.currentTarget,
-      f = new FormData(form);
-    try {
-      await api("/api/auth/change-password", {
-        method: "POST",
-        body: JSON.stringify({
-          currentPassword: f.get("currentPassword"),
-          newPassword: f.get("newPassword"),
-        }),
-      });
-      setNotice("Password changed. Other sessions have been signed out.");
-      form.reset();
-      await refresh();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
+  function password(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(BACKEND_UNAVAILABLE);
   }
   if (loading || !user)
     return (
@@ -145,17 +77,7 @@ export default function AccountDashboard() {
           <button
             className="account-button secondary"
             disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await logout();
-                router.replace("/login");
-                router.refresh();
-              } catch (e) {
-                setError(errorMessage(e));
-                setBusy(false);
-              }
-            }}
+            onClick={() => setError(BACKEND_UNAVAILABLE)}
           >
             <LogOut size={16} />
             {t(" Sign out ")}
@@ -340,7 +262,7 @@ export default function AccountDashboard() {
                         <button
                           className="account-button danger"
                           disabled={busy}
-                          onClick={() => remove(address.id)}
+                          onClick={() => remove()}
                         >
                           {t("Remove address ")}
                         </button>

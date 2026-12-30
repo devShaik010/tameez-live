@@ -6,20 +6,21 @@ import { useI18n } from "@/i18n/LocaleProvider";
 import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { api, errorMessage } from "@/lib/client-api";
-import { useSession } from "./SessionProvider";
+import { BACKEND_UNAVAILABLE } from "@/lib/ui";
 import { Eye, EyeOff, ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 type Mode = "login" | "signup" | "forgot" | "reset";
 export default function AuthForm({ mode }: { mode: Mode }) {
   const { t, locale } = useI18n();
-  const router = useRouter(),
-    params = useSearchParams();
-  const { refresh } = useSession();
-  const [busy, setBusy] = useState(false),
+  const params = useSearchParams();
+  const safeNext = (value: string | null) =>
+    value?.startsWith("/") && !value.startsWith("//") && !value.includes("\\")
+      ? value
+      : "/account";
+  const [busy] = useState(false),
     [error, setError] = useState(""),
-    [success, setSuccess] = useState(""),
+    [success] = useState(""),
     [visible, setVisible] = useState(false);
   const titles = {
     login: "Back in your corner.",
@@ -27,61 +28,9 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     forgot: "Reset your password.",
     reset: "Choose a new password.",
   };
-  const safeNext = (value: string | null) =>
-    value?.startsWith("/") && !value.startsWith("//") && !value.includes("\\")
-      ? value
-      : "/account";
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
-    setError("");
-    const form = new FormData(event.currentTarget);
-    try {
-      if (mode === "forgot") {
-        await api("/api/auth/forgot-password", {
-          method: "POST",
-          body: JSON.stringify({ email: form.get("email") }),
-        });
-        setSuccess(
-          "If an account exists for this address, password reset instructions have been requested.",
-        );
-        return;
-      }
-      if (mode === "reset") {
-        const token = params.get("token");
-        if (!token)
-          throw new Error(
-            "This reset link is missing its token. Request a new link.",
-          );
-        await api("/api/auth/reset-password", {
-          method: "POST",
-          body: JSON.stringify({ token, password: form.get("password") }),
-        });
-        setSuccess(
-          "Your password has been changed. Sign in with your new password.",
-        );
-        return;
-      }
-      await api(`/api/auth/${mode}`, {
-        method: "POST",
-        body: JSON.stringify({
-          email: form.get("email"),
-          password: form.get("password"),
-          ...(mode === "signup" ? { name: form.get("name") } : {}),
-        }),
-      });
-      const current = await refresh();
-      if (!current)
-        throw new Error(
-          "Your session could not be started. Please sign in again.",
-        );
-      router.replace(safeNext(params.get("next")));
-      router.refresh();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
+    setError(BACKEND_UNAVAILABLE);
   }
   return (
     <main className="account-surface auth-layout">

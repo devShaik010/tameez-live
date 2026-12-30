@@ -5,30 +5,16 @@ import { useI18n } from "@/i18n/LocaleProvider";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { api, errorMessage, type Order } from "@/lib/client-api";
-import { useSession } from "./SessionProvider";
+import { BACKEND_UNAVAILABLE } from "@/lib/ui";
+import { useAccount } from "./AccountContext";
 export default function Tracking() {
   const { t, locale } = useI18n();
-  const { user, loading } = useSession(),
-    router = useRouter();
+  const { user, loading } = useAccount();
   const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    const number = new FormData(e.currentTarget).get("number");
-    try {
-      const order = await api<Order>(
-        `/api/track?number=${encodeURIComponent(String(number).trim())}`,
-      );
-      router.push(`/account/orders/${order.id}`);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
+    [busy] = useState(false);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(BACKEND_UNAVAILABLE);
   }
   return (
     <section className="tracking-card account-card">

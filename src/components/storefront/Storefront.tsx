@@ -6,8 +6,8 @@ import { normalizeSearch } from "@/i18n/shared";
 
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useSession } from "@/components/account/SessionProvider";
-import { api } from "@/lib/client-api";
+import { useAccount } from "@/components/account/AccountContext";
+import { BACKEND_UNAVAILABLE } from "@/lib/ui";
 import {
   useEffect,
   useEffectEvent,
@@ -198,7 +198,7 @@ export default function Storefront({
   const { t, locale } = useI18n();
   const products = initialProducts;
   const categories = [...new Set(products.map((p) => p.category))];
-  const { user } = useSession();
+  const { user } = useAccount();
   const [cart, setCart] = useState<CartLine[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -213,7 +213,7 @@ export default function Storefront({
   const [sort, setSort] = useState("featured");
   const [toast, setToast] = useState("");
   const [cookie, setCookie] = useState(false);
-  const [newsletter, setNewsletter] = useState(false);
+  const [newsletter] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [guide, setGuide] = useState(false);
   const [checkoutStage, setCheckoutStage] = useState(false);
@@ -272,22 +272,6 @@ export default function Storefront({
       }
     }
   }, [cart, wishlist, ready]);
-  useEffect(() => {
-    const update = () => {
-      try {
-        setCart(JSON.parse(localStorage.getItem("tameez-cart") || "[]"));
-        setWishlist(
-          JSON.parse(localStorage.getItem("tameez-wishlist") || "[]"),
-        );
-      } catch {}
-    };
-    window.addEventListener("tameez-server-state", update);
-    window.addEventListener("tameez-session-change", update);
-    return () => {
-      window.removeEventListener("tameez-server-state", update);
-      window.removeEventListener("tameez-session-change", update);
-    };
-  }, []);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 3500);
@@ -1306,22 +1290,9 @@ export default function Storefront({
           <p>{t("Get news about Tameez gear and collections.")}</p>
           <form
             {...localizedFormMessages(locale, t)}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              try {
-                const data = new FormData(e.currentTarget);
-                localStorage.setItem(
-                  "tameez-launch-email",
-                  String(data.get("email")),
-                );
-                await api("/api/newsletter", {
-                  method: "POST",
-                  body: JSON.stringify({ email: String(data.get("email")) }),
-                });
-                setNewsletter(true);
-              } catch {
-                setToast("We could not save your email. Please try again.");
-              }
+            onSubmit={(event) => {
+              event.preventDefault();
+              setToast(BACKEND_UNAVAILABLE);
             }}
           >
             <label className="sr-only" htmlFor="newsletter-email">

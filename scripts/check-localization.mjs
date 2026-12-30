@@ -178,7 +178,7 @@ try {
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect(
     (await context.cookies()).find((c) => c.name === "tameez-locale").httpOnly,
-  ).toBe(true);
+  ).toBe(false);
   checks.push(
     "Arabic search, canonical cart values, language switch, navigation and reload persistence",
   );
@@ -191,21 +191,12 @@ try {
       .locator("input[name=email]")
       .evaluate((e) => e.validationMessage),
   ).toBe("يُرجى ملء هذا الحقل.");
-  await page.route("**/api/auth/login", (route) =>
-    route.fulfill({
-      status: 401,
-      json: {
-        error: "Email or password is incorrect",
-        code: "INVALID_CREDENTIALS",
-      },
-    }),
-  );
   await page.locator("input[name=email]").fill("review@example.test");
   await page.locator("input[name=password]").fill("test-password");
   await expect(page.locator("input[name=email]")).toHaveCSS("direction", "ltr");
   await page.getByRole("button", { name: "تسجيل الدخول", exact: true }).click();
   await expect(page.locator(".account-error[role=alert]")).toContainText(
-    "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "ستتوفر هذه الميزة عند ربط الخدمة الخلفية.",
   );
   await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -213,10 +204,10 @@ try {
     "review@example.test",
   );
   await expect(page.locator(".account-error[role=alert]")).toContainText(
-    "Email or password is incorrect",
+    "This feature will be available when the backend is connected.",
   );
   checks.push(
-    "Arabic native validation and API error; English switch retains entered form values",
+    "Arabic native validation and disconnected-form message; English switch retains entered form values",
   );
   const invalid = await browser.newContext();
   await invalid.addCookies([{ name: "tameez-locale", value: "fr", url: base }]);

@@ -1,21 +1,21 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect */
 import {
   createContext,
   useContext,
   useEffect,
   useMemo,
-  useTransition,
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
 import {
   DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  isLocale,
   translate,
   type Locale,
   type Translator,
 } from "./shared";
-import { setWebsiteLocale } from "./actions";
 type LocaleContext = {
   locale: Locale;
   t: Translator;
@@ -31,14 +31,22 @@ const Context = createContext<LocaleContext>({
   error: "",
 });
 export function LocaleProvider({
-  locale,
+  locale: initialLocale,
   children,
 }: {
   locale: Locale;
   children: ReactNode;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [locale, setLocale] = useState(initialLocale);
+  const pending = false;
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LOCALE_COOKIE);
+      if (isLocale(saved)) setLocale(saved);
+    } catch {
+      // Use the rendered language when browser storage is unavailable.
+    }
+  }, []);
   const [error, setError] = useState("");
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -53,19 +61,16 @@ export function LocaleProvider({
       changeLocale: (next) => {
         if (next === locale || pending) return;
         setError("");
-        startTransition(async () => {
-          try {
-            await setWebsiteLocale(next);
-            router.refresh();
-          } catch {
-            setError(
-              translate(locale, "Could not change language. Please try again."),
-            );
-          }
-        });
+        setLocale(next);
+        try {
+          localStorage.setItem(LOCALE_COOKIE, next);
+          document.cookie = `${LOCALE_COOKIE}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        } catch {
+          // The selected language remains usable when browser storage is unavailable.
+        }
       },
     }),
-    [locale, pending, error, router],
+    [locale, pending, error],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
